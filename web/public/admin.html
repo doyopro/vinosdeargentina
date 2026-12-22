@@ -695,6 +695,8 @@
                     class="fa-solid fa-cash-register"></i> Nueva venta</div>
             <div class="nav-item" onclick="app.switchView('salidas', this)" data-i18n="nav_salidas"><i
                     class="fa-solid fa-box-open"></i> Salidas de stock</div>
+            <div class="nav-item" onclick="app.switchView('externa', this)"><i
+                    class="fa-solid fa-file-arrow-up"></i> Factura externa</div>
             <div class="nav-item" onclick="app.switchView('gastos', this)" data-i18n="nav_gastos"><i
                     class="fa-solid fa-file-invoice"></i> Gastos con IGIC</div>
             <div class="nav-item" onclick="app.switchView('inventory', this)" data-i18n="nav_inventory"><i
@@ -989,6 +991,37 @@
                     <div id="mv-warnings"></div>
                     <button id="mv-submit" class="btn-action" onclick="app.submitManualSale()" style="margin-top: 16px; width: 100%; background: var(--brand-gold); color: var(--text-main); border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-check"></i> Confirmar venta y descontar stock</button>
                     <div id="mv-result" style="margin-top: 12px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-externa" class="section">
+            <div class="panel">
+                <div class="panel-header"><h3><i class="fa-solid fa-file-arrow-up"></i> Registrar factura ya emitida (externa)</h3></div>
+                <div style="padding: 16px;">
+                    <p style="font-size:0.88rem; color: var(--text-muted); margin-bottom:12px;">Para facturas hechas fuera del panel (otra serie). Se guarda con su número original y su PDF, cuenta en ventas, IGIC y margen, y no usa tu contador FS/FC.</p>
+                    <div class="mv-grid">
+                        <label class="mv-field">Número de factura (como figura en el PDF)<input id="ex-number" type="text" placeholder="FAC2026/0013"></label>
+                        <label class="mv-field">Fecha de la factura<input id="ex-date" type="date"></label>
+                        <label class="mv-field">Cliente (razón social)<input id="ex-name" type="text"></label>
+                        <label class="mv-field">NIF / CIF<input id="ex-nif" type="text"></label>
+                    </div>
+                    <label class="mv-field" style="margin-top:12px;">Dirección fiscal<input id="ex-addr" type="text"></label>
+                    <h4 style="margin: 18px 0 8px;">Vinos (precio unitario SIN IGIC, como en la factura)</h4>
+                    <div id="ex-lines"></div>
+                    <button class="btn-action" onclick="app.addExtLine()" style="background:#e2e8f0; color:#334155; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;"><i class="fa-solid fa-plus"></i> Otro vino</button>
+                    <div class="mv-grid" style="margin-top: 18px;">
+                        <label class="mv-field">Método de pago<select id="ex-pay"><option value="transfer">Transferencia</option><option value="cash">Efectivo</option><option value="stripe">Tarjeta</option><option value="other">Otro</option></select></label>
+                        <label class="mv-field">Estado del cobro<select id="ex-paid"><option value="0">Pendiente de cobro</option><option value="1">Cobrado</option></select></label>
+                        <label class="mv-field">PDF de la factura<input id="ex-pdf" type="file" accept="application/pdf"></label>
+                    </div>
+                    <label style="display:flex; gap:8px; align-items:flex-start; font-size:0.85rem; margin-top:12px; padding:10px; background:#f1f5f9; border-radius:6px;">
+                        <input type="checkbox" id="ex-prepend" style="margin-top:3px;">
+                        <span><b>Ya descontado del stock</b> (salida pendiente de facturar). Márcalo si estas botellas ya salieron del stock.<br><small id="ex-pend-hint" style="color:#64748b;"></small></span>
+                    </label>
+                    <div class="mv-summary" id="ex-summary" style="margin-top:12px;"></div>
+                    <button class="btn-action" onclick="app.submitExterna()" style="margin-top: 16px; width: 100%; background: var(--brand-gold); color: var(--text-main); border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-check"></i> Registrar factura externa</button>
+                    <div id="ex-result" style="margin-top: 12px;"></div>
                 </div>
             </div>
         </section>
@@ -1379,6 +1412,7 @@
                     else { this.resetManualEdit(true); this.loadManualSale(); }
                 }
                 if (viewId === 'salidas') this.loadSalidas();
+                if (viewId === 'externa') this.loadExterna();
                 if (viewId === 'gastos') this.loadGastos();
                 if (viewId === 'inventory') this.loadInventoryTable();
                 if (viewId === 'crm') this.loadCRM();
@@ -1455,11 +1489,12 @@
                 if (o.invoice_number) {
                     h += `<br><small style="color: var(--text-muted);${anulada ? ' text-decoration: line-through;' : ''}">${o.invoice_number}${o.invoice_version > 1 ? ' · v' + o.invoice_version : ''}</small>`;
                     if (anulada) h += ` <small style="color:#b91c1c; font-weight:700;">ANULADA</small>`;
-                    h += '<br>' + b('fa-eye', 'Ver factura', `app.previewInvoice('${o.id}')`, '#e2e8f0', '#334155') + b('fa-file-pdf', 'Descargar PDF', `app.downloadInvoice('${o.id}')`, 'var(--brand-gold)', 'var(--text-main)');
+                    if (o.is_external) h += ' <small style="color:#64748b;">· externa</small><br>' + b('fa-file-pdf', 'Ver PDF original', `app.openExternalPdf('${o.id}')`, 'var(--brand-gold)', 'var(--text-main)');
+                    else h += '<br>' + b('fa-eye', 'Ver factura', `app.previewInvoice('${o.id}')`, '#e2e8f0', '#334155') + b('fa-file-pdf', 'Descargar PDF', `app.downloadInvoice('${o.id}')`, 'var(--brand-gold)', 'var(--text-main)');
                     if (o.invoice_downloaded_at && !anulada) h += ` <small style="color:#64748b;" title="Descargada el ${new Date(o.invoice_downloaded_at).toLocaleString()}"><i class="fa-solid fa-download"></i></small>`;
                 } else if (anulada) { h += `<br><small style="color:#b91c1c; font-weight:700;">ANULADA</small>`; }
                 if (o.sale_channel === 'manual' && !anulada) {
-                    h += (o.invoice_number ? '' : '<br>') + b('fa-pen', 'Editar (mantiene el número)', `app.editManualSale('${o.id}')`, '#dbeafe', '#1d4ed8') + b('fa-ban', 'Anular', `app.voidInvoice('${o.id}')`, '#fee2e2', '#b91c1c');
+                    h += (o.invoice_number ? '' : '<br>') + (o.is_external ? '' : b('fa-pen', 'Editar (mantiene el número)', `app.editManualSale('${o.id}')`, '#dbeafe', '#1d4ed8')) + b('fa-ban', 'Anular', `app.voidInvoice('${o.id}')`, '#fee2e2', '#b91c1c');
                 }
                 return h;
             },
@@ -1539,6 +1574,96 @@
                 document.getElementById('mv-submit').innerHTML = '<i class="fa-solid fa-check"></i> Guardar cambios' + (o.invoice_number ? ' (mantiene ' + o.invoice_number + ')' : '');
                 document.getElementById('mv-result').innerHTML = `<div class="mv-warn">Editando ${o.invoice_number || 'venta'} · ${o.invoice_downloaded_at ? 'ya descargada · ' : ''}se devuelve al stock lo anterior y se descuenta lo nuevo. <button onclick="app.cancelManualEdit()" style="margin-left:8px; padding:3px 8px; border:1px solid #92400e; background:transparent; border-radius:4px; cursor:pointer;">Cancelar edición</button></div>`;
                 this.manualRecalc();
+            },
+
+            addExtLine: function () {
+                const opts = (this.manualProducts || []).map(p => `<option value="${p.id}">${p.name} (stock ${p.stock || 0})</option>`).join('');
+                const d = document.createElement('div');
+                d.className = 'mv-line'; d.style.gridTemplateColumns = '3fr 1fr 1fr auto';
+                d.innerHTML = `<label class="mv-field mv-wine">Vino<select class="ex-prod" onchange="app.extRecalc()"><option value="">Elegir...</option>${opts}</select></label>
+                    <label class="mv-field">Botellas<input class="ex-qty" type="number" min="1" step="1" value="1" oninput="app.extRecalc()"></label>
+                    <label class="mv-field">Precio ud. s/IGIC<input class="ex-price" type="number" min="0" step="0.01" value="0" oninput="app.extRecalc()"></label>
+                    <button class="btn-action" onclick="this.closest('.mv-line').remove(); app.extRecalc()" title="Quitar" style="padding: 10px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; cursor: pointer;"><i class="fa-solid fa-trash"></i></button>`;
+                document.getElementById('ex-lines').appendChild(d);
+            },
+
+            extLines: function () {
+                return [...document.querySelectorAll('#ex-lines .mv-line')].map(l => ({ product_id: l.querySelector('.ex-prod').value, qty: parseInt(l.querySelector('.ex-qty').value) || 0, unit_price_net: parseFloat(l.querySelector('.ex-price').value) || 0 })).filter(l => l.product_id && l.qty > 0);
+            },
+
+            extRecalc: function () {
+                const L = this.extLines();
+                const base = L.reduce((a, l) => a + Math.round(l.qty * l.unit_price_net * 100) / 100, 0);
+                const igic = Math.round(base * 7) / 100;
+                const f = n => n.toFixed(2).replace('.', ',') + ' €';
+                document.getElementById('ex-summary').innerHTML = L.length ? `Base ${f(base)} · IGIC 7% ${f(igic)} · <b>Total ${f(base + igic)}</b> (debe coincidir con el PDF)` : '';
+            },
+
+            loadExterna: async function () {
+                const { data: prods } = await this.db.from('products').select('id,name,stock').order('name');
+                this.manualProducts = (prods || []).sort((a, b) => ((b.stock || 0) > 0) - ((a.stock || 0) > 0) || a.name.localeCompare(b.name));
+                document.getElementById('ex-lines').innerHTML = '';
+                this.addExtLine(); this.extRecalc();
+                if (!document.getElementById('ex-date').value) document.getElementById('ex-date').value = new Date().toISOString().slice(0, 10);
+                try {
+                    const mv = await this.fetchSalidas();
+                    const byName = {};
+                    (mv || []).filter(m => !m.reverted_at && m.reason === 'entregado' && m.pend > 0).forEach(m => { const n = (this.manualProducts.find(p => p.id === m.product_id) || {}).name || m.product_id; byName[n] = (byName[n] || 0) + m.pend; });
+                    const txt = Object.entries(byName).map(([n, q]) => q + ' ' + n).join(', ');
+                    document.getElementById('ex-pend-hint').textContent = txt ? 'Pendientes de facturar: ' + txt : 'Ahora no hay salidas pendientes de facturar.';
+                } catch (e) { }
+            },
+
+            submitExterna: async function () {
+                const res = document.getElementById('ex-result');
+                const warn = t => { res.innerHTML = `<div class="mv-warn">${t}</div>`; };
+                const number = document.getElementById('ex-number').value.trim(), date = document.getElementById('ex-date').value;
+                const name = document.getElementById('ex-name').value.trim(), nif = document.getElementById('ex-nif').value.trim();
+                const lines = this.extLines();
+                if (!number) return warn('Falta el número de factura.');
+                if (!date) return warn('Falta la fecha.');
+                if (!name || !nif) return warn('Faltan el cliente y su NIF.');
+                if (!lines.length) return warn('Añade al menos un vino.');
+                const file = document.getElementById('ex-pdf').files[0];
+                if (!file) return warn('Sube el PDF de la factura.');
+                if (!confirm('¿Registrar la factura ' + number + '?')) return;
+                res.innerHTML = 'Guardando...';
+                const path = date.slice(0, 4) + '/' + number.replace(/[^A-Za-z0-9_-]/g, '-') + '-' + Date.now() + '.pdf';
+                const up = await this.db.storage.from('facturas-externas').upload(path, file, { contentType: 'application/pdf', upsert: false });
+                if (up.error) return warn('No se pudo subir el PDF: ' + up.error.message);
+                const { error } = await this.db.rpc('create_external_invoice', {
+                    p_number: number, p_date: date, p_lines: lines, p_paid: document.getElementById('ex-paid').value === '1',
+                    p_payment_method: document.getElementById('ex-pay').value, p_tax_name: name, p_tax_id: nif,
+                    p_tax_address: document.getElementById('ex-addr').value.trim(), p_pdf_path: path,
+                    p_use_pending: document.getElementById('ex-prepend').checked, p_notes: 'Factura externa'
+                });
+                if (error) { await this.db.storage.from('facturas-externas').remove([path]); return warn('Error: ' + error.message); }
+                ['ex-number', 'ex-name', 'ex-nif', 'ex-addr'].forEach(i => document.getElementById(i).value = '');
+                document.getElementById('ex-pdf').value = ''; document.getElementById('ex-prepend').checked = false;
+                await this.loadExterna();
+                res.innerHTML = '<div style="background:#dcfce7; border:1px solid #16a34a; color:#166534; border-radius:6px; padding:10px;">Factura ' + number + ' registrada con su PDF.</div>';
+            },
+
+            openExternalPdf: async function (orderId) {
+                const { data: o } = await this.db.from('orders').select('external_pdf_path').eq('id', orderId).single();
+                if (!o) return;
+                if (!o.external_pdf_path) {
+                    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'application/pdf';
+                    inp.onchange = async () => {
+                        const f = inp.files[0]; if (!f) return;
+                        const path = 'adjuntos/' + orderId + '-' + Date.now() + '.pdf';
+                        const up = await this.db.storage.from('facturas-externas').upload(path, f, { contentType: 'application/pdf' });
+                        if (up.error) { alert('No se pudo subir: ' + up.error.message); return; }
+                        const r = await this.db.rpc('attach_external_pdf', { p_order: orderId, p_path: path });
+                        if (r.error) { alert('No se pudo guardar: ' + r.error.message); return; }
+                        alert('PDF guardado.'); this.refreshActiveView();
+                    };
+                    if (confirm('Esta factura externa aún no tiene PDF. ¿Adjuntarlo ahora?')) inp.click();
+                    return;
+                }
+                const { data, error } = await this.db.storage.from('facturas-externas').createSignedUrl(o.external_pdf_path, 300);
+                if (error) { alert('No se pudo abrir el PDF: ' + error.message); return; }
+                window.open(data.signedUrl, '_blank');
             },
 
             addSalidaLine: function () {
