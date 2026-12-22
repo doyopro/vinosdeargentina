@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>SuperAdmin | VinoArgentino.es</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="/invoice-pdf.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: { preflight: false } // Evita que Tailwind rompa tus estilos personalizados
+        }
+    </script>
+
+    <style>
+        :root {
+            /* Paleta "Atlántico" (misma que la tienda) */
+            --sidebar-bg: #0f2a44;
+            --sidebar-hover: #173a5c;
+            --brand-gold: #e3a72f;
+            --sky: #74acdf;
+            --bg-light: #f3f6fa;
+            --text-main: #0f2a44;
+            --text-muted: #5b7088;
+            --white: #FFFFFF;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --tax-color: #3f7cc0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: var(--white);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .lang-toggle {
+            background: #e9ecef;
+            border: 1px solid #dee2e6;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 800;
+            color: var(--sidebar-bg);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .lang-toggle:hover {
+            background: #dee2e6;
+            transform: translateY(-1px);
+        }
+
+        .lang-toggle:active {
+            transform: translateY(0);
+        }
+
+        .brand {
+            padding: 28px 14px 22px;
+            text-align: center;
+            border-bottom: 1px solid rgba(227, 167, 47, 0.35);
+        }
+
+        .brand h2 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+            font-size: 1.5rem;
+            color: #fff;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+
+        .brand h2 em {
+            font-style: normal;
+            color: var(--sky);
+        }
+
+        .brand span {
+            display: block;
+            margin-top: 8px;
+            font-size: 0.68rem;
+            color: var(--brand-gold);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 600;
+        }
+
+        .top-header h1,
+        .panel-header h3 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            flex: 1;
+            padding: 20px 0;
+        }
+
+        .nav-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            color: #b9cde3;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item i {
+            width: 25px;
+            font-size: 1.1rem;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            background-color: var(--sidebar-hover);
+            color: var(--brand-gold);
+            border-left: 3px solid var(--brand-gold);
+        }
+
+        .nav-divider {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+            margin: 15px 20px;
+        }
+
+        .logout-container {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .btn-logout {
+            width: 100%;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            color: #FCA5A5;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-logout:hover {
+            background: var(--danger);
+            color: var(--white);
+        }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+            max-width: 100%;
+            overflow-x: hidden;
+            box-sizing: border-box;
+            transition: margin-left 0.3s ease, width 0.3s ease;
+        }
+
+        .top-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+
+        .top-header h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.8rem;
+            color: var(--text-main);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* --- PANELS & TABLES --- */
+        .panel {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            border: 1px solid #E2E8F0;
+            padding: 25px;
+            margin-bottom: 30px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 15px;
+        }
+
+        .panel-header h3 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.2rem;
+            color: var(--text-main);
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 900px;
+            background-color: var(--white);
+        }
+
+        th {
+            text-align: left;
+            padding: 15px;
+            font-size: 0.80rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid #E2E8F0;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 18px 15px;
+            font-size: 0.95rem;
+            border-bottom: 1px solid #F1F5F9;
+            color: var(--text-main);
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        tr:hover td {
+            background-color: #F8FAFC;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .badge-paid {
+            background: #D1FAE5;
+            color: #065F46;
+        }
+
+        .badge-pending {
+            background: #FEF3C7;
+            color: #92400E;
+        }
+
+        .input-stock {
+            width: 70px;
+            padding: 8px;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            text-align: center;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            color: var(--text-main);
+            transition: all 0.3s;
+        }
+
+        .input-stock:focus {
+            outline: none;
+            border-color: var(--brand-gold);
+            box-shadow: 0 0 0 3px rgba(200, 159, 93, 0.1);
+        }
+
+        .input-stock.negative-stock {
+            border-color: var(--danger);
+            background-color: #FEF2F2;
+            color: var(--danger);
+            font-weight: 700;
+        }
+
+        /* Nueva venta manual */
+        .mv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .mv-field { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--text-muted, #64748b); }
+        .mv-field input, .mv-field select, .mv-field textarea, .mv-line select, .mv-line input {
+            padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.95rem; width: 100%; box-sizing: border-box; background: #fff; }
+        .mv-line { display: grid; grid-template-columns: 3fr 1.2fr 0.8fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 10px; }
+        .mv-summary { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; margin-top: 14px; font-size: 0.95rem; }
+        .mv-summary div { display: flex; justify-content: space-between; padding: 3px 0; }
+        .mv-warn { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; border-radius: 6px; padding: 8px 10px; margin-top: 8px; font-size: 0.85rem; }
+        @media (max-width: 768px) { .mv-grid { grid-template-columns: 1fr; } .mv-line { grid-template-columns: 1fr 1fr; } .mv-line .mv-wine { grid-column: 1 / -1; } }
+
+        .btn-action {
+            background: var(--sidebar-bg);
+            color: var(--white);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-action:hover {
+            background: var(--brand-gold);
+            color: var(--white);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .math-symbol {
+            color: #CBD5E1;
+            font-weight: 300;
+            margin: 0 5px;
+            font-size: 0.9em;
+        }
+
+        .finance-value {
+            font-family: 'Inter', monospace;
+            font-weight: 500;
+        }
+
+        .margin-percent {
+            font-size: 0.85em;
+            background: rgba(16, 185, 129, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-right: 5px;
+            color: var(--success);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 90;
+            backdrop-filter: blur(2px);
+        }
+
+        .sidebar-overlay.active {
+            display: block;
+        }
+
+        /* --- MOBILE QUERIES --- */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+                width: 100%;
+                margin-top: 50px;
+            }
+
+            .table-wrapper {
+                margin: 0;
+                padding: 0;
+            }
+
+            .top-header {
+                margin-bottom: 25px;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .user-profile {
+                width: 100%;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+
+            .lang-toggle {
+                margin-right: 5px;
+                padding: 8px 16px;
+                font-size: 0.8rem;
+            }
+
+            .top-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .panel {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+
+            .panel-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding-bottom: 10px;
+            }
+
+            th,
+            td {
+                padding: 12px 10px;
+                font-size: 0.85rem;
+            }
+
+            .input-stock {
+                width: 60px;
+                padding: 6px;
+            }
+
+            .btn-action {
+                min-height: 36px;
+                min-width: 36px;
+                padding: 6px 12px;
+            }
+
+            .btn-mobile-menu {
+                display: flex !important;
+                position: fixed;
+                top: 15px;
+                left: 15px;
+                z-index: 150;
+                background: var(--sidebar-bg);
+                color: var(--white);
+                border: none;
+                border-radius: 6px;
+                cursor: pointer;
+                font-size: 1.2rem;
+                align-items: center;
+                justify-content: center;
+                width: 44px;
+                height: 44px;
+                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            }
+        }
+
+        /* --- MOBILE: tables become cards (labels come from <th>, see labelTables) --- */
+        @media (max-width: 768px) {
+            .table-wrapper { overflow-x: visible; }
+            table, table[style] { min-width: 0 !important; display: block; background: transparent; }
+            thead { display: none; }
+            tbody { display: block; }
+            tbody tr {
+                display: block;
+                background: var(--white);
+                border: 1px solid #E2E8F0;
+                border-radius: 12px;
+                margin-bottom: 12px;
+                padding: 4px 14px;
+                box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+            }
+            tbody td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 14px;
+                padding: 9px 0;
+                white-space: normal;
+                text-align: right !important;
+                border-bottom: 1px solid #F1F5F9;
+                font-size: 0.9rem;
+            }
+            tbody td:last-child { border-bottom: none; }
+            tbody td::before {
+                content: attr(data-label);
+                flex-shrink: 0;
+                max-width: 45%;
+                text-align: left;
+                font-size: 0.68rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+                color: var(--text-muted);
+            }
+            tbody td[data-label=""]::before { display: none; }
+            tbody td[colspan] { display: block; text-align: center !important; }
+            tbody td[colspan]::before { display: none; }
+            tbody tr:hover td { background: transparent; }
+            /* Inventory: keep only what is useful on the phone */
+            #inventory-body td:nth-child(5),
+            #inventory-body td:nth-child(6),
+            #inventory-body td:nth-child(8),
+            #inventory-body td:nth-child(9),
+            #inventory-body td:nth-child(10),
+            #inventory-body td:nth-child(11),
+            #inventory-body td:nth-child(14) { display: none; }
+            #inventory-body td:nth-child(1) { font-size: 1rem; padding-top: 12px; }
+            #inventory-body td:nth-child(1) { justify-content: flex-start; text-align: left !important; }
+            #inventory-body td:nth-child(1)::before { display: none; }
+            .input-stock { width: 84px; padding: 10px; font-size: 1rem; }
+            .btn-action { min-height: 44px; min-width: 44px; }
+            .main-content { padding-top: 10px; }
+        }
+
+        @media (max-width: 1024px) {
+            [style*="grid-template-columns: 2fr 1fr"] {
+                grid-template-columns: 1fr !important;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    
+        /* ---- Retoque de marca (Atlántico) ---- */
+        body { background: linear-gradient(180deg, #eef3f9 0%, var(--bg-light) 320px); }
+        .top-header { padding-bottom: 18px; border-bottom: 1px solid #dfe7f0; margin-bottom: 28px; }
+        .top-header h1 { letter-spacing: -0.01em; }
+        .user-profile { display: flex; align-items: center; gap: 10px; }
+        .user-email { font-size: 0.85rem; color: var(--text-muted); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .panel { border-radius: 14px; border: 1px solid #dfe7f0; box-shadow: 0 6px 18px rgba(15, 42, 68, 0.05); }
+        .panel-header h3 { color: var(--sidebar-bg); }
+        .panel-header h3 i { color: var(--brand-gold); margin-right: 6px; }
+        thead th { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.72rem !important; color: var(--text-muted) !important; }
+        tbody tr:hover { background: #f6f9fd; }
+        .nav-item.active { background: linear-gradient(90deg, rgba(227, 167, 47, 0.16), rgba(227, 167, 47, 0)); }
+        .btn-action { transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease; }
+        .btn-action:hover { filter: brightness(1.05); box-shadow: 0 4px 10px rgba(15, 42, 68, 0.15); }
+        .mv-field input:focus, .mv-field select:focus, .mv-field textarea:focus, .mv-line input:focus, .mv-line select:focus {
+            outline: none; border-color: var(--sky); box-shadow: 0 0 0 3px rgba(116, 172, 223, 0.28); }
+        .mv-field { font-weight: 500; }
+        .mv-summary { background: linear-gradient(180deg, #f7fafd, #eef3f9); border-color: #d5e0ec; }
+        .mv-summary div:nth-child(4) { border-top: 1px solid #d5e0ec; margin-top: 6px; padding-top: 8px; color: var(--sidebar-bg); }
+        #view-manual h4 { font-family: 'Playfair Display', serif; color: var(--sidebar-bg); font-size: 1.15rem; }
+        #view-manual h4::after { content: ""; display: block; width: 36px; height: 2px; background: var(--brand-gold); margin-top: 6px; }
+
+        /* ---- Dashboard: reparto y móvil ---- */
+        .dash-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 25px; margin-bottom: 40px; align-items: start; }
+        .dash-split > .panel { margin-bottom: 0; min-width: 0; }
+        .table-wrapper { overflow-x: auto; }
+        #top-wines-body > div { gap: 12px; }
+        @media (max-width: 1700px) { .dash-split { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 768px) {
+            #view-dashboard h4 { font-size: 0.62rem; letter-spacing: 0.04em; }
+            #view-dashboard h4 + div { width: 30px !important; height: 30px !important; font-size: 0.85rem !important; }
+            #view-dashboard .grid > div { padding: 14px !important; }
+            #view-dashboard .grid h2 { font-size: 1.35rem !important; }
+            tbody td { flex-wrap: wrap; justify-content: flex-end; }
+            tbody td::before { margin-right: auto; }
+            tbody td br { display: none; }
+            tbody td .btn-action { margin: 0 0 0 6px !important; }
+        }
+
+        @media (min-width: 769px) {
+            #view-inventory table th:first-child, #view-inventory table td:first-child { position: sticky; left: 0; background: #fff; z-index: 2; box-shadow: 2px 0 4px rgba(15, 42, 68, 0.06); }
+            #view-inventory table th:first-child { background: #f7fafd; }
+        }
+
+        .dash-trio { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 25px; margin-bottom: 30px; align-items: stretch; }
+        .dash-trio > .panel { margin-bottom: 0; min-width: 0; }
+        @media (max-width: 1100px) { .dash-trio { grid-template-columns: minmax(0, 1fr); } }
+        .igic-box { padding: 18px 20px; }
+        .igic-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 10px 0; border-bottom: 1px solid #E2E8F0; font-size: 0.92rem; }
+        .igic-row small { display: block; color: var(--text-muted); font-size: 0.72rem; }
+        .igic-row strong { font-size: 1.1rem; white-space: nowrap; }
+        .igic-total { border-bottom: none; border-top: 2px solid var(--brand-navy, #0f2a44); margin-top: 4px; }
+        .igic-total strong { font-size: 1.3rem; }
+        .igic-foot { font-size: 0.72rem; color: var(--text-muted); margin-top: 8px; line-height: 1.4; }
+        .trend-body { padding: 18px 20px; display: flex; align-items: flex-end; gap: 10px; height: 230px; }
+        .trend-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; min-width: 0; }
+        .trend-bar { width: 100%; max-width: 44px; background: linear-gradient(180deg, #74acdf, #173a5c); border-radius: 6px 6px 0 0; min-height: 2px; }
+        .trend-bar.cur { background: linear-gradient(180deg, #e3a72f, #c78a14); }
+        .trend-val { font-size: 0.68rem; font-weight: 700; color: var(--text-main); margin-bottom: 4px; white-space: nowrap; }
+        .trend-lbl { font-size: 0.7rem; color: var(--text-muted); margin-top: 6px; text-transform: capitalize; }
+        .alerts-body { padding: 12px 20px; }
+        .alert-item { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid #E2E8F0; font-size: 0.86rem; align-items: flex-start; }
+        .alert-item:last-child { border-bottom: none; }
+        .alert-item i { margin-top: 3px; }
+        .alert-ok { color: #166534; } .alert-warn { color: #b45309; } .alert-bad { color: #b91c1c; }
+        .cost-edit { display: flex; gap: 4px; margin: 6px 0 2px; align-items: center; }
+        .cost-edit input { width: 62px; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.78rem; font-family: inherit; }
+        .cost-edit .btn-action { padding: 4px 8px; }
+        .invest-table td { text-align: right; padding: 11px 14px; }
+        .invest-table td:first-child { text-align: left; }
+        .invest-table td.note { text-align: left; color: var(--text-muted); font-size: 0.78rem; width: 42%; }
+        .invest-table tr.tot td { font-weight: 700; border-top: 1px solid #e2e8f0; }
+        @media (max-width: 700px) { .invest-table td.note { display: none; } }
+        .invest-table tr.sec td { background: #f1f5f9; font-weight: 700; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+        .invest-table td small { display: block; color: var(--text-muted); font-size: 0.72rem; font-weight: 400; }
+        .invest-table .pos { color: #15803d; font-weight: 700; } .invest-table .neg { color: #b91c1c; font-weight: 700; }
+        .invest-foot { font-size: 0.74rem; color: var(--text-muted); padding: 10px 20px 16px; line-height: 1.45; }
+        .invest-bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+        .invest-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #74acdf, #e3a72f); }
+        #invest-panel { margin-bottom: 30px; }
+        tr.row-agotado td { opacity: 0.55; }
+        tr.row-agotado td:first-child::after { content: ' · AGOTADO'; color: #b91c1c; font-weight: 700; font-size: 0.7rem; }
+        .dash-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+        .dash-toolbar label { font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+        .dash-toolbar select { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; font-family: inherit; font-size: 0.9rem; color: var(--text-main); }
+        .dash-note { font-size: 0.78rem; color: var(--text-muted); flex: 1 1 280px; }
+        .kpi-sub { margin-top: 6px; font-size: 0.74rem; color: var(--text-muted); }
+</style>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand">
+            <h2>VinoArgentino<em>.es</em></h2>
+            <span>SuperAdmin Hub</span>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-item active" onclick="app.switchView('dashboard', this)" data-i18n="nav_dashboard"><i
+                    class="fa-solid fa-chart-pie"></i> Vista General</div>
+            <div class="nav-item" onclick="app.switchView('orders', this)" data-i18n="nav_orders"><i
+                    class="fa-solid fa-receipt"></i> Ventas & Envíos</div>
+            <div class="nav-item" onclick="app.switchView('manual', this)" data-i18n="nav_manual"><i
+                    class="fa-solid fa-cash-register"></i> Nueva venta</div>
+            <div class="nav-item" onclick="app.switchView('salidas', this)" data-i18n="nav_salidas"><i
+                    class="fa-solid fa-box-open"></i> Salidas de stock</div>
+            <div class="nav-item" onclick="app.switchView('gastos', this)" data-i18n="nav_gastos"><i
+                    class="fa-solid fa-file-invoice"></i> Gastos con IGIC</div>
+            <div class="nav-item" onclick="app.switchView('inventory', this)" data-i18n="nav_inventory"><i
+                    class="fa-solid fa-calculator"></i> Catálogo & Pricing</div>
+            <div class="nav-item" onclick="app.switchView('crm', this)" data-i18n="nav_crm"><i
+                    class="fa-solid fa-users"></i> CRM Clientes</div>
+            <div class="nav-item" onclick="app.switchView('promos', this)" data-i18n="nav_promos"><i
+                    class="fa-solid fa-tags"></i> Cupones y Promos</div>
+            <div class="nav-item" onclick="app.switchView('resellers', this)" data-i18n="nav_resellers"><i
+                    class="fa-solid fa-handshake"></i> Resellers (Socios)</div>
+
+            <div class="nav-divider"></div>
+            <div class="nav-item" onclick="window.location.href='https://vinoargentino.es/'" style="color: var(--brand-gold);"
+                data-i18n="nav_store"><i class="fa-solid fa-store"></i> Volver a la Tienda</div>
+        </nav>
+        <div class="logout-container">
+            <button class="btn-logout" onclick="app.logout()" data-i18n="nav_logout"><i
+                    class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</button>
+        </div>
+    </aside>
+
+    <button class="btn-mobile-menu" id="mobile-menu-btn" onclick="app.toggleMobileMenu()" style="display: none;">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+
+    <div class="sidebar-overlay" id="sidebar-overlay" onclick="app.closeMobileMenu()"></div>
+
+    <main class="main-content">
+        <div class="top-header">
+            <h1 id="page-title" data-i18n="nav_dashboard">Vista General</h1>
+            <div class="user-profile">
+                <button onclick="app.toggleLanguage()" id="lang-toggle-btn" class="lang-toggle">🇬🇧 EN</button>
+                <i class="fa-solid fa-circle-user fa-2x" style="color: var(--brand-gold);"></i>
+                <span id="user-email-display" class="user-email">…</span>
+            </div>
+        </div>
+
+        <section id="view-dashboard" class="section active">
+            <div class="dash-toolbar">
+                <label for="dash-period">Periodo</label>
+                <select id="dash-period" onchange="app.loadDashboardData()">
+                    <option value="quarter" selected>Este trimestre</option>
+                    <option value="month">Este mes</option>
+                    <option value="prev">Mes anterior</option>
+                    <option value="year">Este año</option>
+                    <option value="all">Todo</option>
+                </select>
+                <span class="dash-note">Ventas facturadas = pedidos cobrados + ventas manuales aún sin cobrar. Importes sin IGIC; el stock y lo pendiente son siempre el total actual.</span>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_net_sales">Ventas netas</h4>
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-money-bill-wave"></i></div>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-auto">
+                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-net-sales">0,00 €</h2>
+                    </div>
+                    <div class="kpi-sub" id="metric-net-sub"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_gross_margin">Margen bruto</h4>
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-lg"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    </div>
+                    <div class="flex items-center flex-wrap gap-2 mt-auto">
+                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-margin-amount">0,00 €</h2>
+                        <span class="px-2 py-1 text-[11px] font-bold text-green-700 bg-green-100 rounded-md" id="metric-margin-percent">0%</span>
+                    </div>
+                    <div class="kpi-sub" id="metric-margin-sub"></div>
+                    <div class="kpi-sub" id="metric-margin-list"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_collected">Cobrado</h4>
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-check"></i></div>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-auto">
+                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-collected">0,00 €</h2>
+                    </div>
+                    <div class="kpi-sub" id="metric-collected-sub"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_pending">Pendiente de cobro</h4>
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-hourglass-half"></i></div>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-auto">
+                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-pending">0,00 €</h2>
+                    </div>
+                    <div class="kpi-sub" id="metric-pending-sub"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" id="metric-tax-title">IGIC a liquidar</h4>
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-auto">
+                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-tax">0,00 €</h2>
+                    </div>
+                    <div class="kpi-sub" id="metric-tax-sub"></div>
+                    <div class="kpi-sub" id="metric-tax-sub2"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_boxes_sold">Botellas vendidas</h4>
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-wine-bottle"></i></div>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-auto">
+                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-boxes">0,00 €</h2>
+                    </div>
+                    <div class="kpi-sub" id="metric-boxes-sub"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_stock">Stock (botellas)</h4>
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-boxes-stacked"></i></div>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-auto">
+                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-stock">0,00 €</h2>
+                    </div>
+                    <div class="kpi-sub" id="metric-stock-sub"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
+                    <div class="flex items-start justify-between gap-2 mb-4">
+                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2">Ticket medio</h4>
+                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-lg"><i class="fa-solid fa-receipt"></i></div>
+                    </div>
+                    <div class="flex items-baseline gap-2 mt-auto">
+                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-ticket">0,00 €</h2>
+                    </div>
+                    <div class="kpi-sub" id="metric-ticket-sub"></div>
+                </div>
+            </div>
+
+            <div class="dash-trio">
+                <div class="panel">
+                    <div class="panel-header"><h3><i class="fa-solid fa-chart-column"></i> Ventas netas por mes</h3></div>
+                    <div id="trend-body" class="trend-body"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-header"><h3><i class="fa-solid fa-triangle-exclamation"></i> Atención</h3></div>
+                    <div id="alerts-body" class="alerts-body"></div>
+                </div>
+            </div>
+
+            <div class="panel" id="invest-panel">
+                <div class="panel-header"><h3><i class="fa-solid fa-scale-unbalanced-flip"></i> Resumen del negocio <small style="font-weight:500; color:var(--text-muted); font-size:0.75rem;">(acumulado · importes sin IGIC)</small></h3></div>
+                <div class="table-wrapper">
+                    <table class="invest-table">
+                        <tbody id="invest-body"></tbody>
+                    </table>
+                </div>
+                <p class="invest-foot"><b>Coste real</b> = precio de lista de Martín × 1,10 (arancel 10%), <b>sin</b> el 20% de descuento: es la base para fijar tus PVP y medir tu margen. El 20% se muestra aparte como ahorro extra.</p>
+            </div>
+
+            <div class="dash-split">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 data-i18n="recent_orders_title"><i class="fa-solid fa-clock-rotate-left"></i> Últimos
+                            Pedidos Recibidos</h3>
+                    </div>
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th data-i18n="table_id">ID / Ref</th>
+                                    <th data-i18n="table_customer">Cliente</th>
+                                    <th data-i18n="table_origin_promo">Origen / Promo</th>
+                                    <th data-i18n="table_total">Total</th>
+                                    <th data-i18n="table_payment_status">Estado Pago</th>
+                                    <th data-i18n="table_logistics">Logística</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-orders-body">
+                                <tr>
+                                    <td colspan="6" style="text-align:center;" data-i18n="loading">Cargando...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 data-i18n="top_wines_title"><i class="fa-solid fa-wine-glass"></i> Top Vinos Más Vendidos
+                        </h3>
+                    </div>
+                    <div id="top-wines-body" style="padding: 20px;">
+                        <div style="text-align: center; color: var(--text-muted);" data-i18n="loading">Cargando...</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-orders" class="section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 data-i18n="orders_mgmt_title"><i class="fa-solid fa-list-check"></i> Gestión de Órdenes</h3>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="table_ref">Ref. Pedido</th>
+                                <th data-i18n="table_customer_info">Cliente info</th>
+                                <th data-i18n="table_destination">Destino</th>
+                                <th data-i18n="table_amount">Importe</th>
+                                <th data-i18n="table_payment_status">Estado Pago</th>
+                                <th data-i18n="table_logistics_short">Logística</th>
+                            </tr>
+                        </thead>
+                        <tbody id="all-orders-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-gastos" class="section">
+            <div class="panel">
+                <div class="panel-header"><h3><i class="fa-solid fa-file-invoice"></i> Facturas recibidas con IGIC (vinos)</h3></div>
+                <div style="padding: 16px;">
+                    <p style="font-size:0.82rem; color: var(--text-muted); margin-bottom:12px;">Carga aquí el IGIC soportado de las compras de vino (importación, despacho, transporte…). El dashboard usa estos importes reales. "Coste no recuperable" = AIEM, despacho y similares: no se deduce, se suma al coste de la mercancía.</p>
+                    <div class="mv-grid">
+                        <label class="mv-field">Fecha<input id="gx-date" type="date"></label>
+                        <label class="mv-field">Proveedor<input id="gx-supplier" type="text" placeholder="Ej. Hijos de Eulogio"></label>
+                        <label class="mv-field">Nº documento<input id="gx-ref" type="text"></label>
+                        <label class="mv-field">Concepto<input id="gx-concept" type="text" placeholder="Ej. IGIC importación"></label>
+                        <label class="mv-field">Base (€)<input id="gx-base" type="number" step="0.01" min="0"></label>
+                        <label class="mv-field">IGIC soportado (€)<input id="gx-igic" type="number" step="0.01" min="0" value="0"></label>
+                        <label class="mv-field">Coste no recuperable (€)<input id="gx-cost" type="number" step="0.01" min="0" value="0"></label>
+                    </div>
+                    <button class="btn-action" onclick="app.addGasto()" style="margin-top:12px; background: var(--brand-gold); color: var(--text-main); border: none; padding: 9px 16px; border-radius: 6px; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-plus"></i> Guardar</button>
+                    <div id="gx-msg"></div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead><tr><th>Fecha</th><th>Proveedor / Doc</th><th>Concepto</th><th>Base</th><th>IGIC</th><th>Coste no recup.</th><th></th></tr></thead>
+                        <tbody id="gx-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-manual" class="section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3><i class="fa-solid fa-cash-register"></i> Nueva venta manual</h3>
+                </div>
+                <div style="padding: 16px;">
+                    <div class="mv-grid">
+                        <label class="mv-field">Cliente (nombre)<input id="mv-name" type="text" placeholder="Nombre o empresa"></label>
+                        <label class="mv-field">Email (opcional)<input id="mv-email" type="email"></label>
+                    </div>
+                    <h4 style="margin: 18px 0 8px;">Vinos</h4>
+                    <label style="display:flex; gap:8px; align-items:center; font-size:0.85rem; margin-bottom:10px;">
+                        <input type="checkbox" id="mv-gross" checked onchange="app.manualToggleGross()"> Los precios que escribo ya incluyen IGIC
+                    </label>
+                    <div id="mv-lines"></div>
+                    <button class="btn-action" onclick="app.addManualLine()" style="background: var(--brand-gold); color: var(--text-main); border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer;"><i class="fa-solid fa-plus"></i> Añadir vino</button>
+
+                    <div class="mv-grid" style="margin-top: 18px;">
+                        <label class="mv-field">Descuento (sobre base, sin IGIC)
+                            <span style="display:flex; gap:8px;"><select id="mv-disc-mode" onchange="app.manualRecalc()" style="max-width:90px;"><option value="eur">€</option><option value="pct">%</option></select>
+                            <input id="mv-discount" type="number" step="0.01" min="0" value="0" oninput="app.manualRecalc()" style="flex:1;"></span></label>
+                        <label class="mv-field">Entrega<select id="mv-delivery"><option value="pickup">Recogida</option><option value="shipping">Envío</option></select></label>
+                        <label class="mv-field">Método de pago<select id="mv-pay" onchange="app.manualRecalc()"><option value="cash">Efectivo</option><option value="transfer">Transferencia</option><option value="stripe">Stripe / tarjeta</option><option value="other">Otro</option></select></label>
+                        <label class="mv-field">Estado del cobro<select id="mv-paid"><option value="1">Cobrado</option><option value="0">Pendiente de cobro</option></select></label>
+                        <label class="mv-field">Tipo de factura<select id="mv-invtype" onchange="app.manualRecalc()"><option value="FS">Factura simplificada (FS)</option><option value="FC">Factura completa (FC)</option></select></label>
+                    </div>
+                    <div id="mv-fc" style="display:none; margin-top: 12px;">
+                        <div class="mv-grid">
+                            <label class="mv-field">Nombre / razón social<input id="mv-taxname" type="text"></label>
+                            <label class="mv-field">NIF / CIF / NIE<input id="mv-taxid" type="text"></label>
+                        </div>
+                        <label class="mv-field" style="margin-top:12px;">Dirección fiscal<input id="mv-taxaddr" type="text" placeholder="Calle, CP, localidad, provincia"></label>
+                    </div>
+                    <label class="mv-field" style="margin-top: 12px;">Notas<textarea id="mv-notes" rows="2"></textarea></label>
+                    <label style="display:flex; gap:8px; align-items:flex-start; font-size:0.85rem; margin-top:12px; padding:10px; background:#f1f5f9; border-radius:6px;">
+                        <input type="checkbox" id="mv-prepend" style="margin-top:3px;">
+                        <span><b>Ya descontado del stock</b> (salida pendiente de facturar). Marca esto si estas botellas ya las sacaste del stock antes: no se descuentan otra vez y se tachan de pendientes.<br><small id="mv-pend-hint" style="color:#64748b;"></small></span>
+                    </label>
+
+                    <div class="mv-summary" id="mv-summary"></div>
+                    <div id="mv-warnings"></div>
+                    <button id="mv-submit" class="btn-action" onclick="app.submitManualSale()" style="margin-top: 16px; width: 100%; background: var(--brand-gold); color: var(--text-main); border: none; padding: 14px; border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-check"></i> Confirmar venta y descontar stock</button>
+                    <div id="mv-result" style="margin-top: 12px;"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-salidas" class="section">
+            <div class="panel">
+                <div class="panel-header"><h3><i class="fa-solid fa-box-open"></i> Salida de stock sin factura</h3></div>
+                <div style="padding: 16px;">
+                    <p style="font-size:0.88rem; color: var(--text-muted); margin-bottom:12px;">Descuenta botellas del stock sin emitir factura ni contar la venta: entregas pendientes de facturar, roturas, uso propio, muestras. Queda anotado con su etiqueta.</p>
+                    <div id="so-lines"></div>
+                    <button class="btn-action" onclick="app.addSalidaLine()" style="background:#e2e8f0; color:#334155; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; margin-bottom:12px;"><i class="fa-solid fa-plus"></i> Otro vino</button>
+                    <div class="mv-grid">
+                        <label class="mv-field">Motivo
+                            <select id="so-reason"><option value="entregado">Entregado (pendiente de facturar)</option><option value="rotura">Rotura / merma</option><option value="uso_propio">Uso propio</option><option value="muestra">Muestra / regalo</option><option value="otro">Otro</option></select></label>
+                        <label class="mv-field">Etiqueta / nota<input id="so-label" type="text" placeholder="Ej. Entregado a Tito"></label>
+                    </div>
+                    <button class="btn-action" onclick="app.submitSalida()" style="margin-top: 14px; width: 100%; background: var(--brand-gold); color: var(--text-main); border: none; padding: 12px; border-radius: 8px; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-check"></i> Descontar del stock</button>
+                    <div id="so-result" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+            <div class="panel" style="margin-top: 20px;">
+                <div class="panel-header"><h3>Salidas registradas</h3></div>
+                <div class="table-responsive"><table>
+                    <thead><tr><th>Fecha</th><th>Vino</th><th>Uds.</th><th>Motivo</th><th>Etiqueta</th><th>Coste</th><th></th></tr></thead>
+                    <tbody id="so-body"></tbody>
+                </table></div>
+            </div>
+        </section>
+
+        <div id="pv-modal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:9999; align-items:center; justify-content:center; padding:12px;">
+            <div style="background:#fff; border-radius:10px; width:100%; max-width:820px; height:92vh; display:flex; flex-direction:column; overflow:hidden;">
+                <div style="display:flex; gap:8px; align-items:center; padding:10px 14px; border-bottom:1px solid #e2e8f0; flex-wrap:wrap;">
+                    <strong id="pv-title" style="flex:1; min-width:140px;"></strong>
+                    <a id="pv-open" target="_blank" rel="noopener" style="font-size:0.85rem; color:#334155;"><i class="fa-solid fa-up-right-from-square"></i> Abrir</a>
+                    <button onclick="app.downloadInvoice(app._pvOrder.id)" style="background: var(--brand-gold); border:none; padding:8px 12px; border-radius:6px; font-weight:600; cursor:pointer;"><i class="fa-solid fa-download"></i> Descargar</button>
+                    <button onclick="app.closePreview()" style="background:#e2e8f0; border:none; padding:8px 12px; border-radius:6px; cursor:pointer;"><i class="fa-solid fa-xmark"></i> Cerrar</button>
+                </div>
+                <iframe id="pv-frame" style="flex:1; border:0; width:100%;"></iframe>
+            </div>
+        </div>
+
+        <section id="view-inventory" class="section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 data-i18n="inventory_title"><i class="fa-solid fa-calculator"></i> Desglose Financiero y Control
+                        de Stock</h3>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="inventory_subtitle">✅ Costo
+                        real = costo Martín + arancel 10% | Margen % sobre costo real, basado en (PVP/1.07 - costo real) | Stock Negativo = Pendiente de
+                        Reposición</span>
+                </div>
+                <div class="table-wrapper">
+                    <table style="min-width: 1750px;">
+                        <thead>
+                            <tr>
+                                <th data-i18n="table_product">Producto (Bodega)</th>
+                                <th style="text-align: center;" data-i18n="table_stock">Stock JIT</th>
+                                <th style="text-align: center;" data-i18n="table_available">Disponible</th>
+                                <th style="text-align: right;" data-i18n="table_action">Acción</th>
+                                <th data-i18n="table_cost_martin">💰 Costo Martín</th>
+                                <th data-i18n="table_arancel">🛃 Arancel 10%</th>
+                                <th data-i18n="table_cost_real">✅ Costo real</th>
+                                <th data-i18n="table_igic_import">🧾 IGIC import. (recuperable)</th>
+                                <th data-i18n="table_horeca">🍽️ PVP HORECA</th>
+                                <th data-i18n="table_margin_horeca">↗ Mg. HORECA</th>
+                                <th data-i18n="table_tax_horeca">+ IGIC HORECA</th>
+                                <th data-i18n="table_retail">🛍️ PVP Retail</th>
+                                <th data-i18n="table_margin_retail">↗ Mg. Retail</th>
+                                <th data-i18n="table_tax_retail">+ IGIC Retail</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-crm" class="section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 data-i18n="crm_title"><i class="fa-solid fa-address-book"></i> Gestión de Clientes (LTV)</h3>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="table_customer">Cliente</th>
+                                <th>Email</th>
+                                <th style="text-align: center;" data-i18n="table_orders_count">Pedidos</th>
+                                <th data-i18n="table_total_spent">Total Gastado</th>
+                                <th data-i18n="table_last_purchase">Última Compra</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crm-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-promos" class="section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 data-i18n="promos_title"><i class="fa-solid fa-tags"></i> Cupones y Promociones</h3>
+                    <button class="btn-action" onclick="app.openPromoModal()" data-i18n="btn_new_promo"
+                        style="margin-left: auto; background: var(--brand-gold); color: var(--text-main); border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                        <i class="fa-solid fa-plus"></i> Nuevo Cupón
+                    </button>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="table_promo_code">Código</th>
+                                <th data-i18n="table_promo_type">Tipo</th>
+                                <th data-i18n="table_discount_value">Descuento</th>
+                                <th data-i18n="table_min_cart">Mínimo Carrito</th>
+                                <th data-i18n="table_status">Estado</th>
+                                <th data-i18n="table_action">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="promos-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-resellers" class="section">
+            <div class="panel">
+                <div class="panel-header">
+                    <h3 data-i18n="resellers_title"><i class="fa-solid fa-handshake"></i> Gestión de Resellers (Socios)
+                    </h3>
+                    <button class="btn-action" onclick="app.openResellerModal()" data-i18n="btn_new_reseller"
+                        style="margin-left: auto; background: var(--brand-gold); color: var(--text-main); border: none; padding: 8px 16px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+                        <i class="fa-solid fa-plus"></i> Nuevo Socio
+                    </button>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th data-i18n="table_reseller_code">Código Socio</th>
+                                <th data-i18n="table_reseller_name">Nombre</th>
+                                <th data-i18n="table_base_sales">Base Ventas (€)</th>
+                                <th data-i18n="table_commission">% Comisión</th>
+                                <th data-i18n="table_total_commission">Total Comisiones (€)</th>
+                                <th data-i18n="table_status">Estado</th>
+                                <th data-i18n="table_action">Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resellers-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const ARANCEL_RATE = 0.10;
+        const IGIC_RATE = 0.07;
+
+        // price_cost_net = costo de Martín, SIN impuestos. El IGIC de importación
+        // es recuperable: solo informativo, no entra en costoReal ni en el margen.
+        function costBreakdown(priceCostNet) {
+            const costoMartin = parseFloat(priceCostNet) || 0;
+            const arancel = costoMartin * ARANCEL_RATE;
+            return {
+                costoMartin,
+                arancel,
+                costoReal: costoMartin + arancel,
+                igicImportacion: costoMartin * IGIC_RATE
+            };
+        }
+
+        // Lee una línea de pedido en cualquiera de los dos formatos:
+        //  - nuevo (create-payment-intent-v2): {id, sku, name, qty, box_size, unit_price (IGIC incl.), line_total}
+        //  - viejo: {id, name, qty, box, price (neto)}
+        // qty = cajas en ambos. Devuelve todo por botella para que ambos den el mismo COGS.
+        function processOrderItem(item, products) {
+            if (item.kind === 'pack' && Array.isArray(item.components)) {
+                const packs = parseInt(item.qty) || 1;
+                const list0 = products || [];
+                let bottlesPerPack = 0, costPerPack = 0, listPerPack = 0;
+                item.components.forEach(c => {
+                    const pr = list0.find(x => String(x.id) === String(c.product_id));
+                    bottlesPerPack += parseInt(c.bottles) || 0;
+                    costPerPack += (parseInt(c.bottles) || 0) * (pr ? costBreakdown(pr.price_cost_net).costoReal : 0);
+                    listPerPack += (parseInt(c.bottles) || 0) * (pr ? costBreakdown(pr.price_cost_list != null ? pr.price_cost_list : pr.price_cost_net).costoReal : 0);
+                });
+                const revenue = item.line_total != null ? parseFloat(item.line_total) : packs * (parseFloat(item.unit_price) || 0) / (1 + IGIC_RATE);
+                return { boxes: packs, bottles: packs * bottlesPerPack, costPerBottle: bottlesPerPack ? costPerPack / bottlesPerPack : 0,
+                         cogs: packs * costPerPack, cogsList: packs * listPerPack, revenueNet: revenue, pvpNet: revenue, name: item.name || 'Pack' };
+            }
+            const boxes = parseInt(item.qty) || 1;
+            const bottles = boxes * (parseInt(item.box_size ?? item.box) || 1);
+            const priceNetBottle = item.unit_price != null
+                ? (parseFloat(item.unit_price) || 0) / (1 + IGIC_RATE)
+                : (parseFloat(item.price) || 0);
+
+            const list = products || [];
+            const product =
+                list.find(pr => item.id != null && String(pr.id) === String(item.id)) ||
+                (item.sku ? list.find(pr => pr.sku && String(pr.sku) === String(item.sku)) : null) ||
+                (item.name ? list.find(pr => pr.name === item.name) : null);
+
+            const costoReal = product ? costBreakdown(product.price_cost_net).costoReal : 0;
+            // Ventas manuales guardan el coste del momento (unit_cost) y el ingreso neto de la línea (line_net).
+            const snapCost = item.unit_cost != null ? parseFloat(item.unit_cost) : null;
+            const costPerBottle = snapCost != null ? snapCost : (costoReal > 0 ? costoReal : priceNetBottle * 0.5);
+            const revenueNet = item.line_net != null ? parseFloat(item.line_net) : bottles * priceNetBottle;
+
+            const listPerBottle = product ? costBreakdown(product.price_cost_list != null ? product.price_cost_list : product.price_cost_net).costoReal : costPerBottle;
+            return {
+                boxes,
+                bottles,
+                costPerBottle,
+                cogs: bottles * costPerBottle,
+                cogsList: bottles * (snapCost != null || costoReal > 0 ? listPerBottle : costPerBottle),
+                revenueNet,
+                pvpNet: product && parseFloat(product.price_retail) > 0 ? bottles * parseFloat(product.price_retail) / (1 + IGIC_RATE) : revenueNet,
+                name: item.name || (product && product.name) || 'Unknown'
+            };
+        }
+
+        const app = {
+            db: null,
+            currentLang: 'es',
+            adminTranslations: {
+                es: {
+                    nav_dashboard: 'Vista General', nav_orders: 'Ventas & Envíos', nav_manual: 'Nueva venta', nav_gastos: 'Gastos con IGIC', nav_salidas: 'Salidas de stock', nav_inventory: 'Catálogo & Pricing', nav_crm: 'CRM Clientes', nav_promos: 'Cupones y Promos', nav_resellers: 'Resellers (Socios)',
+                    nav_store: 'Volver a la Tienda', nav_logout: 'Cerrar Sesión', loading: 'Cargando...',
+                    metric_revenue: 'Ingresos Netos', metric_orders: 'Pedidos Exitosos', metric_tax: 'IGIC repercutido', metric_alerts: 'Vinos a Reponer',
+                    recent_orders_title: 'Últimos Pedidos Recibidos', table_id: 'ID / Ref', table_customer: 'Cliente', table_total: 'Total',
+                    table_payment_status: 'Estado Pago', table_logistics: 'Logística', orders_mgmt_title: 'Gestión de Órdenes',
+                    table_ref: 'Ref. Pedido', table_customer_info: 'Cliente info', table_destination: 'Destino', table_amount: 'Importe',
+                    table_logistics_short: 'Logística', inventory_title: 'Desglose Financiero y Control de Stock',
+                    inventory_subtitle: '✅ Costo real = costo Martín + arancel 10% | Margen % sobre costo real, basado en (PVP/1.07 - costo real) | Stock Negativo = Pendiente de Reposición',
+                    table_product: 'Producto (Bodega)', table_net_cost: '💰 Coste Neto', table_horeca: '🍽️ PVP HORECA',
+                    table_retail: '🛍️ PVP Retail', table_margin: '↗ Margen %', table_tax_short: '+ IGIC 7%', table_stock: 'Stock JIT',
+                    table_available: 'Disponible', error_availability_update: 'Error al actualizar la disponibilidad: ',
+                    table_action: 'Acción', crm_title: 'Gestión de Clientes (LTV)', table_orders_count: 'Pedidos',
+                    table_total_spent: 'Total Gastado', table_last_purchase: 'Última Compra',
+                    status_paid: 'Pagado', status_pending: 'Pendiente', status_shipped: 'Enviado', status_preparing: 'Prep.',
+                    shipped_upper: 'ENVIADO', preparing_upper: 'PREPARANDO', paid_upper: 'PAGADO', pending_upper: 'PENDIENTE',
+                    no_sales_recorded: 'No hay ventas registradas.', no_order_data: 'No hay datos de pedidos.',
+                    no_customers_recorded: 'Aún no hay clientes registrados.', error_loading_data: 'Error al cargar datos.',
+                    confirm_shipment: '¿Confirmar envío y avisar al cliente por WhatsApp?',
+                    whatsapp_msg: "Hola {name}, soy Nicolás de VinoArgentino.es. Tu pedido #{id} ya ha sido procesado y va de camino. ¡Que lo disfrutes! 🍷",
+                    error_stock_update: 'Error al actualizar el stock: ',
+                    cost_net_label: 'Coste Neto', horeca_label: 'HORECA', retail_label: 'Retail', margin_label: 'Margen', tax_label: 'IGIC 7%',
+                    table_margin_horeca: '↗ Mg. HORECA (% s/ costo real)', table_tax_horeca: '+ IGIC HORECA',
+                    table_margin_retail: '↗ Mg. Retail (% s/ costo real)', table_tax_retail: '+ IGIC Retail',
+                    table_cost_martin: '💰 Costo Martín', table_arancel: '🛃 Arancel 10%', table_cost_real: '✅ Costo real', table_igic_import: '🧾 IGIC import. (recuperable)',
+                    cost_martin_label: 'Costo Martín', arancel_label: 'Arancel 10%', cost_real_label: 'Costo real', igic_import_label: 'IGIC import. recuperable',
+                    margin_horeca_label: 'Mg. HORECA s/ costo real', margin_retail_label: 'Mg. Retail s/ costo real',
+                    promos_title: 'Cupones y Promociones', table_promo_code: 'Código', table_promo_type: 'Tipo', table_discount_value: 'Descuento',
+                    table_min_cart: 'Mínimo Carrito', table_status: 'Estado', resellers_title: 'Gestión de Resellers (Socios)',
+                    table_reseller_code: 'Código Socio', table_reseller_name: 'Nombre', table_commission: 'Comisión %', table_total_sales: 'Ventas Totales',
+                    table_base_sales: 'Base Ventas (€)', table_total_commission: 'Total Comisiones (€)',
+                    no_promos_data: 'No hay promociones registradas.', no_resellers_data: 'No hay socios registrados.',
+                    toggle_active: 'Activar/Desactivar',
+                    btn_new_promo: 'Nuevo Cupón', btn_new_reseller: 'Nuevo Socio', btn_save: 'Guardar', btn_cancel: 'Cancelar',
+                    modal_promo_title: 'Gestionar Cupón', modal_reseller_title: 'Gestionar Socio',
+                    label_promo_code: 'Código del Cupón', label_promo_type: 'Tipo de Descuento', label_promo_value: 'Valor del Descuento',
+                    label_promo_min_cart: 'Mínimo de Carrito (€)', label_reseller_code: 'Código del Socio', label_reseller_name: 'Nombre del Socio',
+                    label_reseller_commission: 'Comisión (%)', option_select_type: 'Seleccionar tipo...', option_percentage: 'Porcentaje (%)',
+                    option_fixed: 'Cantidad Fija (€)', confirm_delete_promo: '¿Estás seguro de que deseas eliminar este cupón?',
+                    confirm_delete_reseller: '¿Estás seguro de que deseas eliminar este socio?', toast_promo_deleted: 'Cupón eliminado',
+                    toast_reseller_deleted: 'Socio eliminado', error_promo_validation: 'Por favor completa Tipo y Valor del Descuento.',
+                    error_reseller_validation: 'Por favor completa Código, Nombre y Comisión del Socio.',
+                    metric_gross_sales: 'Ventas Brutas', metric_discounts: 'Descuentos Aplicados', metric_net_income: 'Ingresos Netos',
+                    metric_partner_commissions: 'Comisiones a Socios', table_origin_promo: 'Origen / Promo', origin_organic: 'Orgánico',
+                    origin_coupon: 'Cupón', origin_partner: 'Socio',
+                    metric_boxes_sold: 'Botellas vendidas', metric_net_sales: 'Ventas netas', metric_collected: 'Cobrado', metric_pending: 'Pendiente de cobro', metric_stock: 'Stock (botellas)', metric_inv_value: 'Valor del inventario', delivered_upper: 'ENTREGADO', mark_paid: 'Marcar cobrado', metric_total_cogs: 'Coste Total (COGS)', metric_gross_margin: 'Margen Bruto',
+                    top_wines_title: 'Top Vinos Más Vendidos', top_wine_name: 'Vino', top_wine_boxes: 'botellas', top_wine_revenue: 'Ingreso'
+                },
+                en: {
+                    nav_dashboard: 'Dashboard', nav_orders: 'Sales & Shipping', nav_manual: 'New sale', nav_gastos: 'Expenses with IGIC', nav_salidas: 'Stock withdrawals', nav_inventory: 'Catalog & Pricing', nav_crm: 'Customer CRM', nav_promos: 'Coupons & Promos', nav_resellers: 'Resellers (Partners)',
+                    nav_store: 'Back to Store', nav_logout: 'Logout', loading: 'Loading...',
+                    metric_revenue: 'Net Revenue', metric_orders: 'Successful Orders', metric_tax: 'IGIC charged', metric_alerts: 'Wines to Restock',
+                    recent_orders_title: 'Recent Orders Received', table_id: 'ID / Ref', table_customer: 'Customer', table_total: 'Total',
+                    table_payment_status: 'Payment Status', table_logistics: 'Logistics (WhatsApp)', orders_mgmt_title: 'Order Management',
+                    table_ref: 'Order Ref.', table_customer_info: 'Customer info', table_destination: 'Destination', table_amount: 'Amount',
+                    table_logistics_short: 'Logistics', inventory_title: 'Financial Breakdown & Stock Control',
+                    inventory_subtitle: '✅ Real cost = Martín cost + 10% import duty | Margin % on real cost, based on (RRP/1.07 - real cost) | Negative Stock = Pending Restock',
+                    table_product: 'Product (Winery)', table_net_cost: '💰 Net Cost', table_horeca: '🍽️ HORECA Price',
+                    table_retail: '🛍️ Retail Price', table_margin: '↗ Margin %', table_tax_short: '+ IGIC 7%', table_stock: 'JIT Stock',
+                    table_available: 'Available', error_availability_update: 'Error updating availability: ',
+                    table_action: 'Action', crm_title: 'Customer Management (LTV)', table_orders_count: 'Orders',
+                    table_total_spent: 'Total Spent', table_last_purchase: 'Last Purchase',
+                    status_paid: 'Paid', status_pending: 'Pending', status_shipped: 'Shipped', status_preparing: 'Prep.',
+                    shipped_upper: 'SHIPPED', preparing_upper: 'PREPARING', paid_upper: 'PAID', pending_upper: 'PENDING',
+                    no_sales_recorded: 'No sales recorded.', no_order_data: 'No order data.',
+                    no_customers_recorded: 'No customers registered yet.', error_loading_data: 'Error loading data.',
+                    confirm_shipment: 'Confirm shipment and notify customer via WhatsApp?',
+                    whatsapp_msg: "Hello {name}, this is Nicolas from VinoArgentino.es. Your order #{id} has been processed and is on its way. Enjoy! 🍷",
+                    error_stock_update: 'Error updating stock: ',
+                    cost_net_label: 'Net Cost', horeca_label: 'HORECA', retail_label: 'Retail', margin_label: 'Margin', tax_label: 'IGIC 7%',
+                    table_margin_horeca: '↗ Mg. HORECA (% on real cost)', table_tax_horeca: '+ IGIC HORECA',
+                    table_margin_retail: '↗ Mg. Retail (% on real cost)', table_tax_retail: '+ IGIC Retail',
+                    table_cost_martin: '💰 Martín Cost', table_arancel: '🛃 Import Duty 10%', table_cost_real: '✅ Real Cost', table_igic_import: '🧾 Import IGIC (recoverable)',
+                    cost_martin_label: 'Martín Cost', arancel_label: 'Import Duty 10%', cost_real_label: 'Real Cost', igic_import_label: 'Import IGIC recoverable',
+                    margin_horeca_label: 'HORECA Mg. on real cost', margin_retail_label: 'Retail Mg. on real cost',
+                    promos_title: 'Coupons & Promotions', table_promo_code: 'Code', table_promo_type: 'Type', table_discount_value: 'Discount',
+                    table_min_cart: 'Min Cart', table_status: 'Status', resellers_title: 'Resellers Management (Partners)',
+                    table_reseller_code: 'Partner Code', table_reseller_name: 'Name', table_commission: 'Commission %', table_total_sales: 'Total Sales',
+                    table_base_sales: 'Base Sales (€)', table_total_commission: 'Total Commissions (€)',
+                    no_promos_data: 'No promotions registered.', no_resellers_data: 'No partners registered.',
+                    toggle_active: 'Toggle Active/Inactive',
+                    btn_new_promo: 'New Coupon', btn_new_reseller: 'New Partner', btn_save: 'Save', btn_cancel: 'Cancel',
+                    modal_promo_title: 'Manage Coupon', modal_reseller_title: 'Manage Partner',
+                    label_promo_code: 'Coupon Code', label_promo_type: 'Discount Type', label_promo_value: 'Discount Value',
+                    label_promo_min_cart: 'Min Cart Amount (€)', label_reseller_code: 'Partner Code', label_reseller_name: 'Partner Name',
+                    label_reseller_commission: 'Commission (%)', option_select_type: 'Select type...', option_percentage: 'Percentage (%)',
+                    option_fixed: 'Fixed Amount (€)', confirm_delete_promo: 'Are you sure you want to delete this coupon?',
+                    confirm_delete_reseller: 'Are you sure you want to delete this partner?', toast_promo_deleted: 'Coupon deleted',
+                    toast_reseller_deleted: 'Partner deleted', error_promo_validation: 'Please complete Discount Type and Value.',
+                    error_reseller_validation: 'Please complete Partner Code, Name, and Commission.',
+                    metric_gross_sales: 'Gross Sales', metric_discounts: 'Discounts Applied', metric_net_income: 'Net Revenue',
+                    metric_partner_commissions: 'Partner Commissions', table_origin_promo: 'Source / Promo', origin_organic: 'Organic',
+                    origin_coupon: 'Coupon', origin_partner: 'Partner',
+                    metric_boxes_sold: 'Bottles sold', metric_net_sales: 'Net sales', metric_collected: 'Collected', metric_pending: 'Pending payment', metric_stock: 'Stock (bottles)', metric_inv_value: 'Inventory value', delivered_upper: 'DELIVERED', mark_paid: 'Mark as paid', metric_total_cogs: 'Total Cost (COGS)', metric_gross_margin: 'Gross Margin',
+                    top_wines_title: 'Top Wines Sold', top_wine_name: 'Wine', top_wine_boxes: 'bottles', top_wine_revenue: 'Revenue'
+                }
+            },
+
+            toggleLanguage: function () {
+                const nextLang = this.currentLang === 'es' ? 'en' : 'es';
+                this.changeLanguage(nextLang);
+            },
+
+            changeLanguage: function (lang) {
+                this.currentLang = lang;
+                localStorage.setItem('admin_lang', lang);
+
+                const btn = document.getElementById('lang-toggle-btn');
+                if (btn) {
+                    btn.innerHTML = lang === 'es' ? '🇬🇧 EN' : '🇪🇸 ES';
+                }
+
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    const translation = this.adminTranslations[lang][key];
+                    if (translation) {
+                        const icon = el.querySelector('i');
+                        if (icon) {
+                            el.innerHTML = '';
+                            el.appendChild(icon);
+                            el.appendChild(document.createTextNode(' ' + translation));
+                        } else {
+                            el.textContent = translation;
+                        }
+                    }
+                });
+
+                // Update page title if it's dynamic
+                const activeNav = document.querySelector('.nav-item.active');
+                if (activeNav) {
+                    const viewId = activeNav.getAttribute('onclick').match(/'([^']+)'/)[1];
+                    const titleKey = 'nav_' + viewId;
+                    document.getElementById('page-title').textContent = this.adminTranslations[lang][titleKey];
+                }
+            },
+
+            initDB: function () {
+                const URL = 'https://pzzbvinbyzaxrshlmlcn.supabase.co';
+                const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB6emJ2aW5ieXpheHJzaGxtbGNuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU1NTI5NDYsImV4cCI6MjA5MTEyODk0Nn0.YgeGDVZfyqI-nv7iAhROMsBfZbIK7BGUDyU1ERE-SFA';
+                this.db = window.supabase.createClient(URL, KEY);
+            },
+
+            logout: async function () {
+                await this.db.auth.signOut();
+                window.location.href = 'login.html';
+            },
+
+            switchView: function (viewId, element) {
+                document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+                element.classList.add('active');
+
+                const titleKey = 'nav_' + viewId;
+                document.getElementById('page-title').textContent = this.adminTranslations[this.currentLang][titleKey] || 'Panel';
+
+                document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+                document.getElementById('view-' + viewId).classList.add('active');
+
+                if (viewId === 'dashboard') this.loadDashboardData();
+                if (viewId === 'orders') this.loadOrdersTable();
+                if (viewId === 'manual') {
+                    if (this._skipReset) { this._skipReset = false; }
+                    else { this.resetManualEdit(true); this.loadManualSale(); }
+                }
+                if (viewId === 'salidas') this.loadSalidas();
+                if (viewId === 'gastos') this.loadGastos();
+                if (viewId === 'inventory') this.loadInventoryTable();
+                if (viewId === 'crm') this.loadCRM();
+                if (viewId === 'promos') this.loadPromos();
+                if (viewId === 'resellers') this.loadResellers();
+            },
+
+            shipText: function (o) {
+                const t = this.adminTranslations[this.currentLang];
+                if (o.shipping_status === 'delivered') return `<i class="fa-solid fa-check"></i> ${t.delivered_upper}`;
+                if (o.shipping_status === 'shipped') return `<i class="fa-solid fa-check"></i> ${t.shipped_upper}`;
+                return `<i class="fa-solid fa-truck"></i> ${t.preparing_upper}`;
+            },
+
+            markAsPaid: async function (orderId) {
+                if (!confirm('¿Marcar este pedido como cobrado?')) return;
+                const { error } = await this.db.from('orders').update({ payment_status: 'paid' }).eq('id', orderId).eq('sale_channel', 'manual');
+                if (error) { alert('No se pudo actualizar: ' + error.message); return; }
+                const active = document.querySelector('.nav-item.active');
+                const view = active ? active.getAttribute('onclick').match(/'([^']+)'/)[1] : 'dashboard';
+                if (view === 'orders') this.loadOrdersTable(); else this.loadDashboardData();
+            },
+
+            buildInvoiceDoc: async function (orderId) {
+                const { data: order, error } = await this.db.from('orders').select('*').eq('id', orderId).single();
+                if (error || !order) throw new Error(error ? error.message : 'Pedido no encontrado');
+                if (!order.invoice_number) throw new Error('Este pedido todavía no tiene número de factura.');
+                if (!window.jspdf || !window.InvoicePdf) throw new Error('No se pudo cargar el generador de PDF.');
+                let logo = null;
+                try {
+                    const blob = await (await fetch('/images/logo-factura.png')).blob();
+                    logo = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+                } catch (e) { /* sin logo: usa el texto */ }
+                const doc = window.InvoicePdf.build(window.jspdf.jsPDF, order, { logoDataUrl: logo, logoRatio: 0.2333 });
+                return { doc, order };
+            },
+
+            previewInvoice: async function (orderId) {
+                try {
+                    const { doc, order } = await this.buildInvoiceDoc(orderId);
+                    if (this._pvUrl) URL.revokeObjectURL(this._pvUrl);
+                    this._pvUrl = URL.createObjectURL(doc.output('blob'));
+                    this._pvOrder = order;
+                    document.getElementById('pv-title').textContent = order.invoice_number + (order.invoice_version > 1 ? ' · v' + order.invoice_version : '') + (order.invoice_status === 'anulada' ? ' · ANULADA' : '');
+                    document.getElementById('pv-frame').src = this._pvUrl;
+                    document.getElementById('pv-open').href = this._pvUrl;
+                    document.getElementById('pv-modal').style.display = 'flex';
+                } catch (e) {
+                    alert('No se pudo mostrar la factura: ' + e.message);
+                }
+            },
+
+            closePreview: function () {
+                document.getElementById('pv-modal').style.display = 'none';
+                document.getElementById('pv-frame').src = 'about:blank';
+            },
+
+            downloadInvoice: async function (orderId) {
+                try {
+                    const { doc, order } = await this.buildInvoiceDoc(orderId);
+                    doc.save(order.invoice_number.replace('/', '-') + '.pdf');
+                    await this.db.rpc('mark_invoice_downloaded', { p_order: orderId });
+                    const active = document.querySelector('.nav-item.active');
+                    if (active && active.getAttribute('onclick').indexOf("'orders'") > -1) this.loadOrdersTable();
+                } catch (e) {
+                    alert('No se pudo generar la factura: ' + e.message);
+                }
+            },
+
+            invoiceActions: function (o) {
+                const anulada = o.invoice_status === 'anulada';
+                const b = (icon, title, fn, bg, col) => `<button class="btn-action" onclick="${fn}" title="${title}" style="padding: 3px 8px; background: ${bg}; color: ${col}; border: none; border-radius: 4px; cursor: pointer; margin: 2px 2px 0 0;"><i class="fa-solid ${icon}"></i></button>`;
+                let h = '';
+                if (o.invoice_number) {
+                    h += `<br><small style="color: var(--text-muted);${anulada ? ' text-decoration: line-through;' : ''}">${o.invoice_number}${o.invoice_version > 1 ? ' · v' + o.invoice_version : ''}</small>`;
+                    if (anulada) h += ` <small style="color:#b91c1c; font-weight:700;">ANULADA</small>`;
+                    h += '<br>' + b('fa-eye', 'Ver factura', `app.previewInvoice('${o.id}')`, '#e2e8f0', '#334155') + b('fa-file-pdf', 'Descargar PDF', `app.downloadInvoice('${o.id}')`, 'var(--brand-gold)', 'var(--text-main)');
+                    if (o.invoice_downloaded_at && !anulada) h += ` <small style="color:#64748b;" title="Descargada el ${new Date(o.invoice_downloaded_at).toLocaleString()}"><i class="fa-solid fa-download"></i></small>`;
+                } else if (anulada) { h += `<br><small style="color:#b91c1c; font-weight:700;">ANULADA</small>`; }
+                if (o.sale_channel === 'manual' && !anulada) {
+                    h += (o.invoice_number ? '' : '<br>') + b('fa-pen', 'Editar (mantiene el número)', `app.editManualSale('${o.id}')`, '#dbeafe', '#1d4ed8') + b('fa-ban', 'Anular', `app.voidInvoice('${o.id}')`, '#fee2e2', '#b91c1c');
+                }
+                return h;
+            },
+
+            refreshActiveView: function () {
+                const active = document.querySelector('.nav-item.active');
+                const view = active ? active.getAttribute('onclick').match(/'([^']+)'/)[1] : 'dashboard';
+                if (view === 'orders') this.loadOrdersTable(); else if (view === 'dashboard') this.loadDashboardData();
+            },
+
+            voidInvoice: async function (orderId) {
+                const { data: o } = await this.db.from('orders').select('id, invoice_number, invoice_downloaded_at, invoice_status').eq('id', orderId).single();
+                if (!o || o.invoice_status === 'anulada') { alert('Ya está anulada.'); return; }
+                let msg = '¿Anular ' + (o.invoice_number || 'esta venta') + '?\n\nEl número se conserva marcado como ANULADA (no se reutiliza) y deja de contar en ventas e IGIC.';
+                if (o.invoice_downloaded_at) msg += '\n\nOJO: este documento ya se descargó. Asegúrate de no entregarlo ni usarlo.';
+                if (!confirm(msg)) return;
+                const reason = prompt('Motivo de la anulación (opcional):', '');
+                if (reason === null) return;
+                const restock = confirm('¿Devolver las botellas al stock?\n\nAceptar = sí (no se llegaron a entregar).\nCancelar = no (ya se entregaron).');
+                const { error } = await this.db.rpc('void_manual_sale', { p_order: orderId, p_reason: reason, p_restock: restock });
+                if (error) { alert('No se pudo anular: ' + error.message); return; }
+                this.refreshActiveView();
+            },
+
+            _editing: null,
+
+            resetManualEdit: function (clearFields) {
+                this._editing = null;
+                const t = document.getElementById('mv-invtype'); if (t) t.disabled = false;
+                const b = document.getElementById('mv-submit'); if (b) b.innerHTML = '<i class="fa-solid fa-check"></i> Confirmar venta y descontar stock';
+                if (clearFields) {
+                    ['mv-name', 'mv-email', 'mv-taxname', 'mv-taxid', 'mv-taxaddr', 'mv-notes'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+                    const d = document.getElementById('mv-discount'); if (d) d.value = 0;
+                    const pp = document.getElementById('mv-prepend'); if (pp) pp.checked = false;
+                    const r = document.getElementById('mv-result'); if (r) r.innerHTML = '';
+                }
+            },
+
+            cancelManualEdit: function () {
+                this.resetManualEdit(true);
+                document.getElementById('mv-lines').innerHTML = '';
+                this.loadManualSale();
+            },
+
+            editManualSale: async function (orderId) {
+                const { data: o, error } = await this.db.from('orders').select('*').eq('id', orderId).single();
+                if (error || !o) { alert('No se pudo cargar la venta.'); return; }
+                if (o.invoice_status === 'anulada') { alert('Está anulada: no se puede editar.'); return; }
+                let msg = 'Vas a editar ' + (o.invoice_number || 'esta venta') + '. Mantiene el mismo número y genera un documento nuevo (v' + ((o.invoice_version || 1) + 1) + ').';
+                if (o.invoice_downloaded_at) msg += '\n\nOJO: la versión anterior YA SE DESCARGÓ. Si se la diste a alguien, mejor anúlala y crea una nueva.';
+                if (!confirm(msg + '\n\n¿Continuar?')) return;
+                this._skipReset = true;
+                this.switchView('manual', document.querySelector(".nav-item[onclick*=\"'manual'\"]"));
+                await this.loadManualSale();
+                document.getElementById('mv-lines').innerHTML = '';
+                document.getElementById('mv-gross').checked = false;
+                (o.items || []).forEach(it => {
+                    this.addManualLine();
+                    const line = document.querySelector('#mv-lines .mv-line:last-child');
+                    line.querySelector('.mv-prod').value = String(it.id);
+                    line.querySelector('.mv-unit').value = it.unit === 'case6' ? 'case6' : 'bottle';
+                    line.querySelector('.mv-qty').value = it.qty;
+                    line.querySelector('.mv-price').value = parseFloat(it.unit_price_net).toFixed(4).replace(/0+$/, '').replace(/\.$/, '');
+                });
+                const v = (id, val) => { document.getElementById(id).value = val == null ? '' : val; };
+                v('mv-name', o.customer_name === 'Consumidor final' ? '' : o.customer_name);
+                v('mv-email', /@manual\.local$/.test(o.customer_email || '') ? '' : o.customer_email);
+                v('mv-delivery', o.delivery_method || 'pickup'); v('mv-pay', o.payment_method);
+                v('mv-paid', o.payment_status === 'paid' ? '1' : '0');
+                v('mv-invtype', o.invoice_type || 'FS'); document.getElementById('mv-invtype').disabled = true;
+                v('mv-taxname', o.customer_tax_name); v('mv-taxid', o.customer_tax_id); v('mv-taxaddr', o.customer_tax_address);
+                v('mv-notes', o.notes);
+                v('mv-disc-mode', 'eur'); v('mv-discount', parseFloat(o.valor_descuento) || 0);
+                const { data: bl } = await this.db.from('stock_out_billing').select('id').eq('order_id', o.id).is('reverted_at', null).limit(1);
+                document.getElementById('mv-prepend').checked = !!(bl && bl.length);
+                this._editing = { id: o.id, number: o.invoice_number };
+                document.getElementById('mv-submit').innerHTML = '<i class="fa-solid fa-check"></i> Guardar cambios' + (o.invoice_number ? ' (mantiene ' + o.invoice_number + ')' : '');
+                document.getElementById('mv-result').innerHTML = `<div class="mv-warn">Editando ${o.invoice_number || 'venta'} · ${o.invoice_downloaded_at ? 'ya descargada · ' : ''}se devuelve al stock lo anterior y se descuenta lo nuevo. <button onclick="app.cancelManualEdit()" style="margin-left:8px; padding:3px 8px; border:1px solid #92400e; background:transparent; border-radius:4px; cursor:pointer;">Cancelar edición</button></div>`;
+                this.manualRecalc();
+            },
+
+            addSalidaLine: function () {
+                const opts = (this.manualProducts || []).map(p => `<option value="${p.id}">${p.name} (stock ${p.stock || 0})</option>`).join('');
+                const d = document.createElement('div');
+                d.className = 'mv-line'; d.style.gridTemplateColumns = '3fr 1fr auto';
+                d.innerHTML = `<label class="mv-field mv-wine">Vino<select class="so-prod"><option value="">Elegir...</option>${opts}</select></label>
+                    <label class="mv-field">Cant.<input class="so-qty" type="number" min="1" step="1" value="1"></label>
+                    <button class="btn-action" onclick="this.closest('.mv-line').remove()" title="Quitar" style="padding: 10px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; cursor: pointer;"><i class="fa-solid fa-trash"></i></button>`;
+                document.getElementById('so-lines').appendChild(d);
+            },
+
+            loadSalidas: async function () {
+                const { data: prods } = await this.db.from('products').select('id,name,stock').order('name');
+                this.manualProducts = (prods || []).sort((a, b) => ((b.stock || 0) > 0) - ((a.stock || 0) > 0) || a.name.localeCompare(b.name));
+                document.getElementById('so-lines').innerHTML = '';
+                this.addSalidaLine();
+                const names = {}; (prods || []).forEach(p => names[p.id] = p.name);
+                const mv = await this.fetchSalidas();
+                const RL = { entregado: 'Entregado', rotura: 'Rotura', uso_propio: 'Uso propio', muestra: 'Muestra', otro: 'Otro' };
+                document.getElementById('so-body').innerHTML = mv.length ? mv.map(m => {
+                    const rev = !!m.reverted_at;
+                    const cost = m.qty * (parseFloat(m.unit_cost_net) || 0);
+                    let est = '';
+                    if (rev) est = '<small>deshecha</small>';
+                    else if (m.reason === 'entregado') est = m.pend === 0 ? '<small style="color:#15803d;">facturada</small>' : (m.billed ? `<small style="color:#b45309;">pendiente ${m.pend} de ${m.qty}</small>` : '<small style="color:#b45309;">pendiente de facturar</small>');
+                    const undo = !rev && !m.billed ? `<button class="btn-action" onclick="app.revertSalida('${m.id}')" title="Deshacer (devuelve al stock)" style="padding:3px 8px; background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i></button>` : '';
+                    return `<tr style="${rev ? 'opacity:0.5; text-decoration: line-through;' : ''}"><td>${new Date(m.created_at).toLocaleDateString()}</td><td>${names[m.product_id] || m.product_id}</td><td>${m.qty}</td><td>${RL[m.reason] || m.reason || ''}</td><td>${m.label || ''}</td><td>${cost.toFixed(2)} €</td><td>${est} ${undo}</td></tr>`;
+                }).join('') : '<tr><td colspan="7" style="text-align:center;">Todavía no hay salidas.</td></tr>';
+            },
+
+            submitSalida: async function () {
+                const res = document.getElementById('so-result');
+                const lines = [...document.querySelectorAll('#so-lines .mv-line')].map(l => ({ product_id: l.querySelector('.so-prod').value, qty: parseInt(l.querySelector('.so-qty').value) || 0 })).filter(l => l.product_id && l.qty > 0);
+                if (!lines.length) { res.innerHTML = '<div class="mv-warn">Elige al menos un vino y cantidad.</div>'; return; }
+                const reason = document.getElementById('so-reason').value, label = document.getElementById('so-label').value.trim();
+                if (!label && reason !== 'rotura') { res.innerHTML = '<div class="mv-warn">Pon una etiqueta (ej. "Entregado a Tito") para acordarte luego.</div>'; return; }
+                if (!confirm('¿Descontar del stock sin factura?')) return;
+                const { error } = await this.db.rpc('create_stock_out', { p_lines: lines, p_reason: reason, p_label: label });
+                if (error) { res.innerHTML = `<div class="mv-warn">Error: ${error.message}</div>`; return; }
+                document.getElementById('so-label').value = '';
+                await this.loadSalidas();
+                res.innerHTML = '<div style="background:#dcfce7; border:1px solid #16a34a; color:#166534; border-radius:6px; padding:10px;">Stock descontado y salida anotada.</div>';
+            },
+
+            revertSalida: async function (id) {
+                if (!confirm('¿Deshacer esta salida? Las botellas vuelven al stock.')) return;
+                const { error } = await this.db.rpc('revert_stock_out', { p_movement: id });
+                if (error) { alert('No se pudo deshacer: ' + error.message); return; }
+                this.loadSalidas();
+            },
+
+            fetchSalidas: async function () {
+                const { data: mv } = await this.db.from('stock_movements').select('*').eq('movement_type', 'salida_sin_factura').order('created_at', { ascending: false }).limit(300);
+                const { data: bl } = await this.db.from('stock_out_billing').select('movement_id, qty, reverted_at');
+                const billed = {};
+                (bl || []).filter(b => !b.reverted_at).forEach(b => { billed[b.movement_id] = (billed[b.movement_id] || 0) + b.qty; });
+                return (mv || []).map(m => Object.assign({}, m, { qty: Math.abs(m.quantity), billed: billed[m.id] || 0, pend: m.reverted_at ? 0 : Math.abs(m.quantity) - (billed[m.id] || 0) }));
+            },
+
+            manualProducts: [],
+
+            loadManualSale: async function () {
+                {
+                    const { data } = await this.db.from('products')
+                        .select('id,name,bodega,stock,price_retail,price_cost_net,price_cost_list')
+                        .order('name');
+                    this.manualProducts = (data || []).sort((a, b) => ((b.stock || 0) > 0) - ((a.stock || 0) > 0) || a.name.localeCompare(b.name));
+                    document.querySelectorAll('#mv-lines .mv-prod').forEach(sel => {
+                        const cur = sel.value;
+                        sel.innerHTML = '<option value="">Elegir...</option>' + this.manualProducts.map(p =>
+                            `<option value="${p.id}">${p.name} (${(p.stock || 0) > 0 ? 'stock ' + p.stock : 'AGOTADO'})</option>`).join('');
+                        sel.value = cur;
+                    });
+                }
+                if (!document.querySelector('#mv-lines .mv-line')) this.addManualLine();
+                this.manualRecalc();
+                try {
+                    const outs = (await this.fetchSalidas()).filter(m => m.reason === 'entregado' && m.pend > 0);
+                    const byProd = {}; outs.forEach(m => byProd[m.product_id] = (byProd[m.product_id] || 0) + m.pend);
+                    const names = {}; (this.manualProducts || []).forEach(p => names[p.id] = p.name);
+                    const txt = Object.keys(byProd).map(id => (names[id] || id) + ' ' + byProd[id]).join(' · ');
+                    document.getElementById('mv-pend-hint').textContent = txt ? 'Pendientes de facturar: ' + txt : 'Ahora no hay salidas pendientes de facturar.';
+                } catch (e) { /* sin aviso */ }
+            },
+
+            addManualLine: function () {
+                const opts = this.manualProducts.map(p =>
+                    `<option value="${p.id}">${p.name} (${(p.stock || 0) > 0 ? 'stock ' + p.stock : 'AGOTADO'})</option>`).join('');
+                const div = document.createElement('div');
+                div.className = 'mv-line';
+                div.innerHTML = `
+                    <label class="mv-field mv-wine">Vino<select class="mv-prod" onchange="app.manualPrefill(this)"><option value="">Elegir...</option>${opts}</select></label>
+                    <label class="mv-field">Unidad<select class="mv-unit" onchange="app.manualPrefill(this)"><option value="bottle">Botella</option><option value="case6">Caja x6</option></select></label>
+                    <label class="mv-field">Cant.<input class="mv-qty" type="number" min="1" step="1" value="1" oninput="app.manualRecalc()"></label>
+                    <label class="mv-field">Precio / unidad<input class="mv-price" type="number" min="0" step="0.01" value="0" oninput="app.manualRecalc()"></label>
+                    <button class="btn-action" onclick="this.closest('.mv-line').remove(); app.manualRecalc();" title="Quitar" style="padding: 10px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; cursor: pointer;"><i class="fa-solid fa-trash"></i></button>`;
+                document.getElementById('mv-lines').appendChild(div);
+            },
+
+            manualPrefill: function (el) {
+                const line = el.closest('.mv-line');
+                const p = this.manualProducts.find(x => String(x.id) === line.querySelector('.mv-prod').value);
+                if (!p) return;
+                const mult = line.querySelector('.mv-unit').value === 'case6' ? 6 : 1;
+                const gross = document.getElementById('mv-gross').checked;
+                const unit = (parseFloat(p.price_retail) || 0) * mult;
+                line.querySelector('.mv-price').value = (gross ? unit : unit / 1.07).toFixed(2);
+                this.manualRecalc();
+            },
+
+            manualToggleGross: function () {
+                const gross = document.getElementById('mv-gross').checked;
+                document.querySelectorAll('#mv-lines .mv-price').forEach(inp => {
+                    const v = parseFloat(inp.value) || 0;
+                    inp.value = (gross ? v * 1.07 : v / 1.07).toFixed(2);
+                });
+                this.manualRecalc();
+            },
+
+            manualLines: function () {
+                const gross = document.getElementById('mv-gross').checked;
+                const out = [];
+                document.querySelectorAll('#mv-lines .mv-line').forEach(line => {
+                    const pid = line.querySelector('.mv-prod').value;
+                    const qty = parseInt(line.querySelector('.mv-qty').value) || 0;
+                    const price = parseFloat(line.querySelector('.mv-price').value);
+                    if (!pid || qty <= 0 || isNaN(price)) return;
+                    out.push({ product_id: pid, qty, unit: line.querySelector('.mv-unit').value, unit_price: price, price_includes_igic: gross });
+                });
+                return out;
+            },
+
+            manualRecalc: function () {
+                const lines = this.manualLines();
+                let sub = 0, cogs = 0, cogsList = 0, bottles = 0;
+                lines.forEach(l => {
+                    const p = this.manualProducts.find(x => String(x.id) === l.product_id);
+                    const mult = l.unit === 'case6' ? 6 : 1;
+                    const netUnit = l.price_includes_igic ? l.unit_price / 1.07 : l.unit_price;
+                    sub += Math.round(netUnit * l.qty * 100) / 100;
+                    const cost = p && p.price_cost_net != null ? Math.round(parseFloat(p.price_cost_net) * 1.1 * 100) / 100 : 0;
+                    cogs += cost * l.qty * mult;
+                    const costList = p && (p.price_cost_list != null || p.price_cost_net != null) ? Math.round(parseFloat(p.price_cost_list != null ? p.price_cost_list : p.price_cost_net) * 1.1 * 100) / 100 : 0;
+                    cogsList += costList * l.qty * mult;
+                    bottles += l.qty * mult;
+                });
+                const discIn = Math.max(0, parseFloat(document.getElementById('mv-discount').value) || 0);
+                const discPct = document.getElementById('mv-disc-mode').value === 'pct';
+                let disc = discPct ? Math.round(Math.min(discIn, 100) * sub) / 100 : discIn;
+                disc = Math.min(Math.round(disc * 100) / 100, Math.round(sub * 100) / 100);
+                this._manualDisc = disc;
+                const base = Math.round((sub - disc) * 100) / 100;
+                const igic = Math.round(base * 7) / 100;
+                const total = base + igic;
+                const fmt = n => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+                document.getElementById('mv-summary').innerHTML =
+                    `<div><span>Botellas</span><b>${bottles}</b></div>
+                     ${disc > 0 ? `<div style="color:#b45309;"><span>Descuento${discPct ? ' (' + Math.min(discIn, 100) + '%)' : ''}</span><b>- ${fmt(disc)}</b></div>` : ''}
+                     <div><span>Base imponible</span><b>${fmt(base)}</b></div>
+                     <div><span>IGIC 7%</span><b>${fmt(igic)}</b></div>
+                     <div style="font-size:1.1rem;"><span>TOTAL</span><b>${fmt(total)}</b></div>
+                     <div style="color:#64748b;"><span>Coste real (lista × 1,10, sin el 20%)</span><span>${fmt(cogsList)}</span></div>
+                     <div style="${base - cogsList < 0 ? 'color:#b91c1c;' : 'color:#15803d;'}"><span>Margen sobre coste real</span><b>${fmt(base - cogsList)} (${base > 0 ? ((base - cogsList) / base * 100).toFixed(1) : 0}%)</b></div>
+                     <div style="color:#64748b; font-size:0.85rem;"><span>Con tu dto. de Martín (coste pagado ${fmt(cogs)})</span><span>${fmt(base - cogs)}</span></div>`;
+                const type = document.getElementById('mv-invtype').value;
+                document.getElementById('mv-fc').style.display = type === 'FC' ? 'block' : 'none';
+                const w = [];
+                const hasTaxId = !!document.getElementById('mv-taxid').value.trim();
+                if (type === 'FS' && total > 3000) w.push('La factura simplificada no puede superar 3.000 € (IGIC incluido). Este importe requiere factura completa.');
+                else if (type === 'FS' && total > 400 && hasTaxId) w.push('Por encima de 400 € la factura simplificada solo vale para consumidor final. Con NIF de empresa o profesional, usa factura completa.');
+                else if (type === 'FS' && total > 400) w.push('Importe superior a 400 €: la factura simplificada solo es válida si el cliente es un particular (consumidor final), no una empresa ni un profesional.');
+                if (document.getElementById('mv-pay').value === 'cash' && total >= 1000) w.push('Pago en efectivo: no se puede cobrar en metálico una operación de 1.000 € o más (empresario con cliente). Usa transferencia, Bizum o tarjeta.');
+                document.getElementById('mv-warnings').innerHTML = w.map(t => `<div class="mv-warn">${t}</div>`).join('');
+                this._manualTotal = total;
+            },
+
+            submitManualSale: async function () {
+                this.manualRecalc();
+                const lines = this.manualLines();
+                const btn = document.getElementById('mv-submit');
+                const res = document.getElementById('mv-result');
+                if (!lines.length) { res.innerHTML = '<div class="mv-warn">Añade al menos un vino con cantidad y precio.</div>'; return; }
+                const type = document.getElementById('mv-invtype').value;
+                if (type === 'FS' && this._manualTotal > 3000) { res.innerHTML = '<div class="mv-warn">Importe superior a 3.000 €: elige factura completa (FC).</div>'; return; }
+                if (type === 'FS' && this._manualTotal > 400) {
+                    if (document.getElementById('mv-taxid').value.trim()) { res.innerHTML = '<div class="mv-warn">Con NIF de empresa o profesional, por encima de 400 € usa factura completa (FC).</div>'; return; }
+                    if (!confirm('Importe superior a 400 €: la factura simplificada solo vale si el cliente es un particular (consumidor final). ¿Confirmas que lo es?')) return;
+                }
+                if (type === 'FC' && (!document.getElementById('mv-taxname').value.trim() || !document.getElementById('mv-taxid').value.trim())) {
+                    res.innerHTML = '<div class="mv-warn">Para factura completa indica nombre/razón social y NIF.</div>'; return; }
+                if (!confirm(this._editing ? '¿Guardar los cambios? Mantiene el número y ajusta el stock.' : '¿Confirmar la venta? Se descontará el stock.')) return;
+                btn.disabled = true;
+                const rpcParams = {
+                    p_lines: lines,
+                    p_payment_method: document.getElementById('mv-pay').value,
+                    p_paid: document.getElementById('mv-paid').value === '1',
+                    p_discount_net: this._manualDisc || 0,
+                    p_customer_name: document.getElementById('mv-name').value.trim(),
+                    p_customer_email: document.getElementById('mv-email').value.trim(),
+                    p_delivery_method: document.getElementById('mv-delivery').value,
+                    p_invoice_type: type,
+                    p_tax_name: document.getElementById('mv-taxname').value.trim() || null,
+                    p_tax_id: document.getElementById('mv-taxid').value.trim() || null,
+                    p_tax_address: document.getElementById('mv-taxaddr').value.trim() || null,
+                    p_notes: document.getElementById('mv-notes').value.trim() || null,
+                    p_use_pending: document.getElementById('mv-prepend').checked
+                };
+                const editing = this._editing;
+                const { data, error } = editing
+                    ? await this.db.rpc('update_manual_sale', Object.assign({ p_order: editing.id }, rpcParams))
+                    : await this.db.rpc('create_manual_sale', rpcParams);
+                btn.disabled = false;
+                if (error) { res.innerHTML = `<div class="mv-warn">Error: ${error.message}</div>`; return; }
+                const oid = data;
+                res.innerHTML = `<div style="background:#dcfce7; border:1px solid #16a34a; color:#166534; border-radius:6px; padding:10px;">${editing ? 'Cambios guardados (misma numeración, nueva versión).' : 'Venta registrada y stock descontado.'} Pedido ${String(oid).slice(0, 8)}${type === 'FC' ? ' · factura completa pendiente de número' : ''}.
+                    ${type === 'FS' ? `<br><button class="btn-action" onclick="app.previewInvoice('${oid}')" style="margin-top:8px; background:#e2e8f0; color:#334155; border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer;"><i class="fa-solid fa-eye"></i> Ver factura</button> <button class="btn-action" onclick="app.downloadInvoice('${oid}')" style="margin-top:8px; background: var(--brand-gold); color: var(--text-main); border: none; padding: 8px 14px; border-radius: 6px; font-weight: 600; cursor: pointer;"><i class="fa-solid fa-file-pdf"></i> Descargar</button>` : ''}</div>`;
+                if (type === 'FS') this.previewInvoice(oid);
+                if (editing) this.resetManualEdit(false);
+                this.manualProducts = [];
+                document.getElementById('mv-lines').innerHTML = '';
+                this.loadManualSale();
+            },
+
+            loadGastos: async function () {
+                const d = document.getElementById('gx-date'); if (d && !d.value) d.value = new Date().toISOString().slice(0, 10);
+                const { data, error } = await this.db.from('tax_expenses').select('*').order('doc_date', { ascending: false });
+                const f = (v) => (parseFloat(v) || 0).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+                const body = document.getElementById('gx-body');
+                if (error || !data || !data.length) { body.innerHTML = '<tr><td colspan="7" style="text-align:center;">Aún no hay facturas cargadas</td></tr>'; return; }
+                body.innerHTML = data.map(g => `<tr>
+                    <td>${new Date(g.doc_date).toLocaleDateString('es-ES')}</td>
+                    <td><strong>${g.supplier}</strong><br><small style="color: var(--text-muted)">${g.doc_ref || ''}</small></td>
+                    <td>${g.concept}</td>
+                    <td>${g.base_net != null ? f(g.base_net) : '-'}</td>
+                    <td><strong>${f(g.igic_amount)}</strong></td>
+                    <td>${f(g.cost_amount)}</td>
+                    <td><button class="btn-action" onclick="app.deleteGasto('${g.id}')" title="Borrar" style="padding:4px 9px; background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; cursor:pointer;"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>`).join('');
+            },
+
+            addGasto: async function () {
+                const msg = document.getElementById('gx-msg');
+                const v = (id) => document.getElementById(id).value.trim();
+                const num = (id) => parseFloat(document.getElementById(id).value) || 0;
+                if (!v('gx-date') || !v('gx-supplier') || !v('gx-concept')) { msg.innerHTML = '<div class="mv-warn">Faltan fecha, proveedor o concepto.</div>'; return; }
+                const { error } = await this.db.from('tax_expenses').insert({
+                    doc_date: v('gx-date'), supplier: v('gx-supplier'), doc_ref: v('gx-ref') || null, concept: v('gx-concept'),
+                    base_net: v('gx-base') === '' ? null : num('gx-base'), igic_amount: num('gx-igic'), cost_amount: num('gx-cost')
+                });
+                if (error) { msg.innerHTML = `<div class="mv-warn">Error: ${error.message}</div>`; return; }
+                msg.innerHTML = '<div style="color:#166534; margin-top:8px;">Guardado.</div>';
+                ['gx-ref', 'gx-concept', 'gx-base'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('gx-igic').value = '0'; document.getElementById('gx-cost').value = '0';
+                this.loadGastos();
+            },
+
+            deleteGasto: async function (id) {
+                if (!confirm('¿Borrar este gasto?')) return;
+                await this.db.from('tax_expenses').delete().eq('id', id);
+                this.loadGastos();
+            },
+
+            loadDashboardData: async function () {
+                try {
+                    const { data: orders } = await this.db.from('orders').select('*').order('created_at', { ascending: false });
+                    const { data: resellers } = await this.db.from('resellers').select('*');
+                    const { data: products } = await this.db.from('products').select('*');
+                    const { data: expenses } = await this.db.from('tax_expenses').select('doc_date, igic_amount, cost_amount');
+                    const { data: purchases } = await this.db.from('stock_movements').select('product_id, quantity, unit_cost_net').eq('movement_type', 'compra');
+                    const salidas = (await this.fetchSalidas()).map(m => ({ quantity: -m.qty, pend: m.pend, unit_cost_net: m.unit_cost_net, reverted_at: m.reverted_at, reason: m.reason }));
+
+                    // KPI TOTALS
+                    let grossSales = 0, discounts = 0, netIncome = 0, taxes = 0, commissions = 0;
+                    let totalBoxes = 0, totalCOGS = 0, totalCOGSList = 0;
+                    let manualCount = 0, webCount = 0;
+                    const monthly = {};
+                    let paidCount = 0, pendingTotal = 0, pendingCount = 0, collected = 0;
+                    const periodSel = (document.getElementById('dash-period') || {}).value || 'quarter';
+                    const inPeriod = (dateStr) => {
+                        if (periodSel === 'all') return true;
+                        const d = new Date(dateStr), n = new Date();
+                        if (periodSel === 'year') return d.getFullYear() === n.getFullYear();
+                        if (periodSel === 'quarter') return d.getFullYear() === n.getFullYear() && Math.floor(d.getMonth() / 3) === Math.floor(n.getMonth() / 3);
+                        const ref = periodSel === 'prev' ? new Date(n.getFullYear(), n.getMonth() - 1, 1) : n;
+                        return d.getFullYear() === ref.getFullYear() && d.getMonth() === ref.getMonth();
+                    };
+                    const fmt = (v) => v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+                    let recentRows = '';
+
+                    // TOP PRODUCTS TRACKING
+                    const productSales = {}; // { productName: { boxes: N, revenue: X } }
+
+                    if (orders && orders.length > 0) {
+                        orders.forEach((o, index) => {
+                            if (o.payment_status === 'pending' && o.sale_channel === 'manual') {
+                                pendingTotal += parseFloat(o.total_amount) || 0;
+                                pendingCount++;
+                            }
+                            const invoiced = o.payment_status === 'paid' || (o.payment_status === 'pending' && o.sale_channel === 'manual');
+                            if (invoiced) {
+                                const dk = new Date(o.created_at), key = dk.getFullYear() + '-' + dk.getMonth();
+                                const tt = parseFloat(o.total_amount) || 0, sh = parseFloat(o.shipping_amount) || 0;
+                                const bg = parseFloat(o.base_imponible != null ? o.base_imponible : (tt - sh) / (1 + IGIC_RATE));
+                                monthly[key] = (monthly[key] || 0) + bg + sh / (1 + IGIC_RATE);
+                            }
+                            if (invoiced && inPeriod(o.created_at)) {
+                                const total = parseFloat(o.total_amount) || 0;
+                                const ship = parseFloat(o.shipping_amount) || 0;
+                                const shipNet = ship / (1 + IGIC_RATE);
+                                const descuento = parseFloat(o.valor_descuento || 0);
+                                const baseGoods = parseFloat(o.base_imponible != null ? o.base_imponible : (total - ship) / (1 + IGIC_RATE));
+                                const igicGoods = parseFloat(o.igic_amount != null ? o.igic_amount : (total - ship) - baseGoods);
+
+                                grossSales += parseFloat(o.subtotal_bruto != null ? o.subtotal_bruto : baseGoods + descuento) + shipNet;
+                                discounts += descuento;
+                                netIncome += baseGoods + shipNet;
+                                taxes += igicGoods + (ship - shipNet);
+                                paidCount++;
+                                if (o.payment_status === 'paid') collected += total;
+                                if (o.sale_channel === 'manual') manualCount++; else webCount++;
+
+                                // Bottles + COGS (frozen cogs_total when saved; otherwise computed from items)
+                                let orderCOGS = 0, orderCOGSList = 0;
+                                if (o.items && Array.isArray(o.items)) {
+                                    o.items.forEach(item => {
+                                        const r = processOrderItem(item, products);
+                                        totalBoxes += r.bottles;
+                                        orderCOGS += r.cogs;
+                                        orderCOGSList += r.cogsList;
+                                        if (!productSales[r.name]) productSales[r.name] = { boxes: 0, revenue: 0 };
+                                        productSales[r.name].boxes += r.bottles;
+                                        productSales[r.name].revenue += r.revenueNet;
+                                    });
+                                }
+                                totalCOGS += o.cogs_total != null ? parseFloat(o.cogs_total) : orderCOGS;
+                                totalCOGSList += orderCOGSList;
+
+                                // Comisiones de socios (revendedores) sobre la base de bienes
+                                if (o.promo_type === 'RESELLER' && o.promo_code && resellers) {
+                                    const reseller = resellers.find(r => r.code && r.code.toUpperCase() === o.promo_code.toUpperCase());
+                                    if (reseller && reseller.commission_rate) commissions += baseGoods * (reseller.commission_rate / 100);
+                                }
+                            }
+
+                            // TABLA RECIENTE (primeros 5 pedidos, sin filtro de pagado)
+                            if (index < 5) {
+                                const badgeClass = o.payment_status === 'paid' ? 'badge-paid' : 'badge-pending';
+                                const statusText = o.payment_status === 'paid' ? this.adminTranslations[this.currentLang].paid_upper : this.adminTranslations[this.currentLang].pending_upper;
+
+                                const isShipped = o.shipping_status === 'shipped' || o.shipping_status === 'delivered';
+                                const shipBadge = isShipped ? 'badge-paid' : 'badge-pending';
+                                const shipText = this.shipText(o);
+
+                                // ORIGEN / PROMO
+                                let originHtml = `<span style="color: var(--text-muted);">-</span>`;
+                                if (o.promo_type === 'CODIGO' && o.promo_code) {
+                                    originHtml = `<span style="color: var(--brand-gold); font-weight: 600;"><i class="fa-solid fa-tag"></i> ${o.promo_code}</span>`;
+                                } else if (o.promo_type === 'RESELLER' && o.promo_code) {
+                                    originHtml = `<span style="color: var(--brand-gold); font-weight: 600;"><i class="fa-solid fa-handshake"></i> ${o.promo_code}</span>`;
+                                }
+
+                                recentRows += `<tr>
+                                    <td><strong style="color: var(--text-main)">#${o.id.slice(0, 8).toUpperCase()}</strong></td>
+                                    <td>${o.customer_name}</td>
+                                    <td>${originHtml}</td>
+                                    <td><strong>${parseFloat(o.total_amount).toFixed(2)} €</strong></td>
+                                    <td><span class="status-badge ${badgeClass}">${statusText}</span>${o.payment_status === 'pending' && o.sale_channel === 'manual' ? `<br><button class="btn-action" onclick="app.markAsPaid('${o.id}')" style="margin-top:6px; padding: 4px 10px; background: var(--brand-gold); color: var(--text-main); border: none; border-radius: 4px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-check"></i> ${this.adminTranslations[this.currentLang].mark_paid}</button>` : ''}</td>
+                                    <td>
+                                        <span class="status-badge ${shipBadge}">${shipText}</span>
+                                        ${!isShipped && o.payment_status === 'paid' ? `
+                                            <button class="btn-action" style="margin-left:5px; padding: 4px 8px; background: #25D366; border: none;" onclick="app.markAsShipped('${o.id}', '${o.customer_phone}', '${o.customer_name}')" title="Avisar por WhatsApp">
+                                                <i class="fa-brands fa-whatsapp"></i>
+                                            </button>
+                                        ` : ''}
+                                    </td>
+                                </tr>`;
+                            }
+                        });
+                        document.getElementById('recent-orders-body').innerHTML = recentRows;
+                    } else {
+                        document.getElementById('recent-orders-body').innerHTML = `<tr><td colspan="6" style="text-align:center;">${this.adminTranslations[this.currentLang].no_sales_recorded}</td></tr>`;
+                    }
+
+                    // MARGEN = ventas netas - coste de la mercancía - comisiones de socios
+                    let extraCosts = 0;
+                    (expenses || []).forEach(g => { if (inPeriod(g.doc_date + 'T12:00:00')) extraCosts += parseFloat(g.cost_amount) || 0; });
+                    const marginAmount = netIncome - totalCOGS - commissions - extraCosts;
+                    const marginList = netIncome - Math.max(totalCOGSList, totalCOGS) - commissions - extraCosts;
+                    const marginListPct = netIncome > 0 ? ((marginList / netIncome) * 100).toFixed(1) : 0;
+                    const dtoSaving = Math.max(totalCOGSList, totalCOGS) - totalCOGS;
+                    const marginPercent = netIncome > 0 ? ((marginAmount / netIncome) * 100).toFixed(1) : 0;
+
+                    let stockBottles = 0, invValue = 0;
+                    (products || []).forEach(pr => {
+                        const st = parseInt(pr.stock) || 0;
+                        stockBottles += st;
+                        invValue += st * costBreakdown(pr.price_cost_list != null ? pr.price_cost_list : pr.price_cost_net).costoReal;
+                    });
+                    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+                    set('metric-net-sales', fmt(netIncome));
+                    set('metric-net-sub', paidCount + (paidCount === 1 ? ' pedido' : ' pedidos') + (discounts > 0 ? ' · desc. ' + fmt(discounts) : ''));
+                    set('metric-margin-amount', fmt(marginList));
+                    set('metric-margin-percent', marginListPct + '%');
+                    set('metric-margin-list', 'Con dto. de Martín: ' + fmt(marginAmount) + ' (+' + fmt(dtoSaving) + ' de ahorro)');
+                    set('metric-margin-sub', 'Sobre coste real ' + fmt(Math.max(totalCOGSList, totalCOGS)) + (commissions > 0 ? ' · Comisiones ' + fmt(commissions) : '') + (extraCosts > 0 ? ' · Extras ' + fmt(extraCosts) : ''));
+                    set('metric-collected', fmt(collected));
+                    set('metric-collected-sub', 'IGIC incluido');
+                    set('metric-pending', fmt(pendingTotal));
+                    set('metric-pending-sub', pendingCount ? pendingCount + (pendingCount === 1 ? ' venta' : ' ventas') + ' sin cobrar' : 'Nada pendiente');
+                    set('metric-boxes', totalBoxes);
+                    set('metric-boxes-sub', 'en el periodo');
+                    set('metric-stock', stockBottles);
+                    set('metric-stock-sub', 'en almacén ahora');
+
+                    // IGIC soportado real: facturas cargadas en "Gastos con IGIC"
+                    let igicSop = 0, nExp = 0;
+                    (expenses || []).forEach(g => {
+                        if (inPeriod(g.doc_date + 'T12:00:00')) { igicSop += parseFloat(g.igic_amount) || 0; nExp++; }
+                    });
+                    const igicLiq = taxes - igicSop;
+                    set('metric-tax-title', igicLiq >= 0 ? 'IGIC a ingresar' : 'IGIC a favor');
+                    set('metric-tax', fmt(Math.abs(igicLiq)));
+                    set('metric-tax-sub', 'Repercutido (ventas) ' + fmt(taxes));
+                    const igicSopAll = (expenses || []).reduce((a, g) => a + (parseFloat(g.igic_amount) || 0), 0);
+                    set('metric-tax-sub2', 'Soportado (pagado) ' + fmt(igicSop) + (!nExp ? (igicSopAll > 0 ? ' · ' + fmt(igicSopAll) + ' en otros periodos' : ' · sin facturas cargadas') : ''));
+                    set('metric-ticket', fmt(paidCount ? netIncome / paidCount : 0));
+                    set('metric-ticket-sub', 'Web ' + webCount + ' · Manual ' + manualCount);
+                    set('metric-stock-sub', 'valor ' + fmt(invValue) + ' a coste real (sin dto.)');
+
+                    // Tendencia 6 meses
+                    const now = new Date(), months = [];
+                    for (let i = 5; i >= 0; i--) {
+                        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+                        months.push({ key: d.getFullYear() + '-' + d.getMonth(), label: d.toLocaleDateString('es-ES', { month: 'short' }), cur: i === 0 });
+                    }
+                    const maxM = Math.max(1, ...months.map(m => monthly[m.key] || 0));
+                    document.getElementById('trend-body').innerHTML = months.map(m => {
+                        const v = monthly[m.key] || 0;
+                        return `<div class="trend-col"><div class="trend-val">${v ? Math.round(v).toLocaleString('es-ES') + ' €' : ''}</div><div class="trend-bar ${m.cur ? 'cur' : ''}" style="height:${Math.max(1, (v / maxM) * 160)}px"></div><div class="trend-lbl">${m.label}</div></div>`;
+                    }).join('');
+
+                    // Alertas
+                    const alerts = [];
+                    (products || []).forEach(pr => {
+                        const st = parseInt(pr.stock) || 0;
+                        if (pr.is_active === false) return;
+                        if (st <= 0) alerts.push(['bad', 'fa-circle-xmark', `${pr.name || pr.wine_name || 'Producto'}: sin stock`]);
+                        else if (st <= 6) alerts.push(['warn', 'fa-triangle-exclamation', `${pr.name || pr.wine_name || 'Producto'}: quedan ${st}`]);
+                    });
+                    if (pendingCount) alerts.unshift(['warn', 'fa-hourglass-half', `${pendingCount} ${pendingCount === 1 ? 'venta' : 'ventas'} por cobrar: ${fmt(pendingTotal)}`]);
+                    document.getElementById('alerts-body').innerHTML = alerts.length
+                        ? alerts.slice(0, 8).map(a => `<div class="alert-item alert-${a[0]}"><i class="fa-solid ${a[1]}"></i><span>${a[2]}</span></div>`).join('')
+                        : '<div class="alert-item alert-ok"><i class="fa-solid fa-circle-check"></i><span>Todo en orden: sin stock bajo ni cobros pendientes.</span></div>';
+
+                    // ===== RESUMEN DEL NEGOCIO (acumulado) =====
+                    let salesAll = 0, goodsAll = 0, pvpAll = 0, cogsAll = 0, cogsAllList = 0, commAll = 0;
+                    (orders || []).forEach(o => {
+                        const inv = o.payment_status === 'paid' || (o.payment_status === 'pending' && o.sale_channel === 'manual');
+                        if (!inv) return;
+                        const tt = parseFloat(o.total_amount) || 0, sh = parseFloat(o.shipping_amount) || 0;
+                        const bg = parseFloat(o.base_imponible != null ? o.base_imponible : (tt - sh) / (1 + IGIC_RATE));
+                        salesAll += bg + sh / (1 + IGIC_RATE);
+                        goodsAll += bg;
+                        let oc = 0, ocl = 0, opvp = 0;
+                        (Array.isArray(o.items) ? o.items : []).forEach(it => { const r = processOrderItem(it, products); oc += r.cogs; ocl += r.cogsList; opvp += r.pvpNet; });
+                        const real = o.cogs_total != null ? parseFloat(o.cogs_total) : oc;
+                        cogsAll += real; cogsAllList += Math.max(ocl, real);
+                        pvpAll += Math.max(opvp, bg);
+                        if (o.promo_type === 'RESELLER' && o.promo_code && resellers) {
+                            const rs = resellers.find(r => r.code && r.code.toUpperCase() === o.promo_code.toUpperCase());
+                            if (rs && rs.commission_rate) commAll += bg * (rs.commission_rate / 100);
+                        }
+                    });
+                    const extraAll = (expenses || []).reduce((a, g) => a + (parseFloat(g.cost_amount) || 0), 0);
+                    let salidasUnits = 0, salidasCost = 0;
+                    (salidas || []).filter(m => !m.reverted_at && (m.reason !== 'entregado' || m.pend > 0)).forEach(m => { const u = m.reason === 'entregado' ? m.pend : Math.abs(m.quantity); salidasUnits += u; salidasCost += u * (parseFloat(m.unit_cost_net) || 0); });
+                    let investPaid = extraAll;
+                    (purchases || []).forEach(m => { investPaid += (parseFloat(m.quantity) || 0) * (parseFloat(m.unit_cost_net) || 0); });
+                    let stockCostList = 0, stockPvpNet = 0, stockUnits = 0;
+                    (products || []).forEach(pr => {
+                        const st = Math.max(0, parseInt(pr.stock) || 0);
+                        stockUnits += st;
+                        stockCostList += st * costBreakdown(pr.price_cost_list != null ? pr.price_cost_list : pr.price_cost_net).costoReal;
+                        stockPvpNet += st * (parseFloat(pr.price_retail) || 0) / (1 + IGIC_RATE);
+                    });
+                    const avgPvp = stockUnits ? stockPvpNet / stockUnits : 0;
+                    const pct = (a, b) => b > 0 ? (a / b * 100).toFixed(1).replace('.', ',') + '%' : '-';
+                    const pm = (v) => `<span class="${v >= 0 ? 'pos' : 'neg'}">${v > 0 ? '+' : ''}${fmt(v)}</span>`;
+                    const stockMargin = stockPvpNet - stockCostList;
+                    const discGiven = Math.max(0, pvpAll - goodsAll);
+                    const marginReal = salesAll - cogsAllList - commAll - extraAll;
+                    const dtoSave = cogsAllList - cogsAll;
+                    const marginTotal = marginReal + dtoSave;
+                    const recovered = investPaid > 0 ? Math.min(100, salesAll / investPaid * 100) : 0;
+                    const missing = Math.max(0, investPaid - salesAll);
+                    const row = (label, val, note, cls) => `<tr class="${cls || ''}"><td>${label}</td><td>${val}</td><td class="note">${note || ''}</td></tr>`;
+                    const sec = (t) => `<tr class="sec"><td colspan="3">${t}</td></tr>`;
+                    document.getElementById('invest-body').innerHTML =
+                        sec('Tu stock · ' + stockUnits + ' botellas') +
+                        row('Coste real de reponerlo', fmt(stockCostList), 'lista de Martín × 1,10, sin el 20%') +
+                        row('Valor a PVP publicado', fmt(stockPvpNet), 'precio web sin IGIC · PVP medio ' + fmt(avgPvp) + ' por botella') +
+                        row('Margen si lo vendes todo a PVP', pm(stockMargin), pct(stockMargin, stockPvpNet) + ' sobre la venta', 'tot') +
+                        sec('Lo vendido hasta hoy') +
+                        row('Ventas facturadas', fmt(salesAll), 'incluye lo pendiente de cobro') +
+                        row('A PVP publicado habría sido', fmt(pvpAll), 'lo que valían esas botellas en la web') +
+                        row('Descuentos y precios especiales', discGiven > 0 ? '<span class="neg">- ' + fmt(discGiven) + '</span>' : fmt(0), pct(discGiven, pvpAll) + ' por debajo del PVP') +
+                        row('Coste real de lo vendido', fmt(cogsAllList), 'sin el 20% de Martín') +
+                        (commAll > 0 ? row('Comisiones de revendedores', fmt(commAll), '') : '') +
+                        (extraAll > 0 ? row('Despacho y costes extra', fmt(extraAll), 'gestión de importación') : '') +
+                        (salidasUnits > 0 ? row('Salidas de stock sin facturar', fmt(salidasCost), salidasUnits + ' botellas (entregas, roturas, uso propio) · no restado del margen') : '') +
+                        row('Margen sobre coste real', pm(marginReal), pct(marginReal, salesAll) + ' de las ventas · con PVP completo sería ' + pct(stockPvpNet - stockCostList, stockPvpNet), 'tot') +
+                        row('+ Ahorro por el 20% de Martín', pm(dtoSave), 'coste que pagaste de verdad: ' + fmt(cogsAll)) +
+                        row('= Margen total con tu descuento', pm(marginTotal), pct(marginTotal, salesAll) + ' de las ventas', 'tot') +
+                        sec('Dinero invertido') +
+                        row('Invertido en compras', fmt(investPaid), 'lo pagado + arancel 10% + despacho') +
+                        row('Recuperado con tus ventas', recovered.toFixed(0) + '%<div class="invest-bar"><span style="width:' + recovered + '%"></span></div>', 'ventas netas ÷ invertido') +
+                        row('Faltan por vender', missing > 0 ? fmt(missing) : '<span class="pos">Recuperado</span>', missing > 0 && avgPvp ? '≈ ' + Math.ceil(missing / avgPvp) + ' botellas a PVP medio' : '', 'tot');
+
+                    // TOP VINOS RANKING
+                    const topVinos = Object.entries(productSales)
+                        .map(([name, data]) => ({ name, ...data }))
+                        .sort((a, b) => b.boxes - a.boxes)
+                        .slice(0, 5);
+
+                    const topVinosHtml = topVinos.length > 0
+                        ? topVinos.map((vino, idx) => `
+                            <div style="padding: 12px 0; border-bottom: 1px solid #E2E8F0; display: flex; justify-content: space-between; align-items: center;">
+                                <div style="flex: 1;">
+                                    <div style="font-weight: 600; color: var(--text-main); font-size: 0.9rem;">${idx + 1}. ${vino.name}</div>
+                                    <small style="color: var(--text-muted); font-size: 0.8rem;">${vino.boxes} ${this.adminTranslations[this.currentLang].top_wine_boxes}</small>
+                                </div>
+                                <div style="text-align: right; color: var(--brand-gold); font-weight: 600; font-size: 0.9rem;">${vino.revenue.toFixed(2)} €</div>
+                            </div>
+                        `).join('')
+                        : `<div style="padding: 20px; text-align: center; color: var(--text-muted);">${this.adminTranslations[this.currentLang].no_sales_recorded}</div>`;
+
+                    document.getElementById('top-wines-body').innerHTML = topVinosHtml;
+                } catch (err) { console.error("Error en Dashboard:", err); }
+            },
+
+            loadOrdersTable: async function () {
+                const { data: orders } = await this.db.from('orders').select('*').or('payment_status.eq.paid,sale_channel.eq.manual').order('created_at', { ascending: false });
+                if (!orders || orders.length === 0) {
+                    document.getElementById('all-orders-body').innerHTML = `<tr><td colspan="6" style="text-align:center;">${this.adminTranslations[this.currentLang].no_order_data}</td></tr>`;
+                    return;
+                }
+                document.getElementById('all-orders-body').innerHTML = orders.map(o => {
+                    const voided = o.invoice_status === 'anulada';
+                    const badgeClass = o.payment_status === 'paid' ? 'badge-paid' : 'badge-pending';
+                    const statusText = voided ? 'ANULADA' : (o.payment_status === 'paid' ? this.adminTranslations[this.currentLang].paid_upper : this.adminTranslations[this.currentLang].pending_upper);
+
+                    const isShipped = o.shipping_status === 'shipped' || o.shipping_status === 'delivered';
+                    const shipBadge = isShipped ? 'badge-paid' : 'badge-pending';
+                    const shipText = this.shipText(o);
+
+                    return `<tr>
+                        <td><strong>#${o.id.slice(0, 8).toUpperCase()}</strong><br><small>${new Date(o.created_at).toLocaleDateString()}</small>
+                            ${this.invoiceActions(o)}</td>
+                        <td>${o.customer_name}<br><small style="color: var(--text-muted)">${/@manual\.local$/.test(o.customer_email || '') ? '' : o.customer_email}</small></td>
+                        <td>${o.island || 'N/A'}</td>
+                        <td><strong>${parseFloat(o.total_amount).toFixed(2)} €</strong></td>
+                        <td><span class="status-badge ${badgeClass}">${statusText}</span>${o.payment_status === 'pending' && o.sale_channel === 'manual' ? `<br><button class="btn-action" onclick="app.markAsPaid('${o.id}')" style="margin-top:6px; padding: 4px 10px; background: var(--brand-gold); color: var(--text-main); border: none; border-radius: 4px; font-size: 0.72rem; font-weight: 700; cursor: pointer;"><i class="fa-solid fa-check"></i> ${this.adminTranslations[this.currentLang].mark_paid}</button>` : ''}</td>
+                        <td>
+                            <span class="status-badge ${shipBadge}">${shipText}</span>
+                            ${!isShipped && o.payment_status === 'paid' ? `
+                                <button class="btn-action" style="margin-left:5px; padding: 4px 8px; background: #25D366; border: none;" onclick="app.markAsShipped('${o.id}', '${o.customer_phone}', '${o.customer_name}')" title="Marcar envío y avisar">
+                                    <i class="fa-brands fa-whatsapp"></i>
+                                </button>
+                            ` : ''}
+                        </td>
+                    </tr>`;
+                }).join('');
+            },
+
+            markAsShipped: async function (id, phone, name) {
+                if (!confirm(this.adminTranslations[this.currentLang].confirm_shipment)) return;
+
+                const { error } = await this.db.from('orders').update({ shipping_status: 'shipped' }).eq('id', id);
+
+                if (error) {
+                    alert('Error: ' + error.message);
+                } else {
+                    const msgTemplate = this.adminTranslations[this.currentLang].whatsapp_msg;
+                    const mensaje = msgTemplate.replace('{name}', name).replace('{id}', id.slice(0, 8).toUpperCase());
+                    const cleanPhone = phone ? phone.replace(/\D/g, '') : '';
+                    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(mensaje)}`, '_blank');
+
+                    this.loadOrdersTable();
+                    this.loadDashboardData();
+                }
+            },
+
+            loadInventoryTable: async function () {
+                const { data: products } = await this.db.from('products').select('*').order('name');
+                if (!products) return;
+                products.sort((a, b) => ((b.stock || 0) > 0) - ((a.stock || 0) > 0) || a.name.localeCompare(b.name));
+
+                document.getElementById('inventory-body').innerHTML = products.map(p => {
+                    const { costoMartin, arancel, costoReal, igicImportacion } = costBreakdown(p.price_cost_list != null ? p.price_cost_list : p.price_cost_net);
+                    const paidNet = parseFloat(p.price_cost_net) || 0;
+
+                    // HORECA Calculations
+                    const priceHorecaTotal = parseFloat(p.price_horeca || 0);
+                    const netPriceHoreca = priceHorecaTotal / 1.07;
+                    const igicHoreca = priceHorecaTotal - netPriceHoreca;
+                    const marginHoreca = netPriceHoreca - costoReal;
+                    const marginPercentHoreca = costoReal > 0 ? (marginHoreca / costoReal) * 100 : 0;
+
+                    // RETAIL Calculations
+                    const priceRetailTotal = parseFloat(p.price_retail || 0);
+                    const netPriceRetail = priceRetailTotal / 1.07;
+                    const igicRetail = priceRetailTotal - netPriceRetail;
+                    const marginRetail = netPriceRetail - costoReal;
+                    const marginPercentRetail = costoReal > 0 ? (marginRetail / costoReal) * 100 : 0;
+
+                    const stockClass = p.stock < 0 ? 'negative-stock' : '';
+
+                    return `<tr class="${(p.stock || 0) <= 0 ? 'row-agotado' : ''}">
+                        <td><strong>${p.name}</strong><br><small style="color: var(--text-muted)">${p.bodega || p.region}</small></td>
+                        <td style="text-align: center;"><input type="number" class="input-stock ${stockClass}" id="inv-${p.id}" value="${p.stock || 0}" data-orig="${p.stock || 0}"></td>
+                        <td style="text-align: center;">
+                            <button class="btn-action" onclick="app.toggleAvailability('${p.id}', ${!p.is_available})" title="${this.adminTranslations[this.currentLang].table_available}" style="padding: 4px 8px; background: var(--sidebar-hover); border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+                                <i class="fa-solid fa-toggle-${p.is_available ? 'on' : 'off'}"></i>
+                            </button>
+                        </td>
+                        <td style="text-align: right;"><button class="btn-action" onclick="app.updateSingleStock('${p.id}', event)"><i class="fa-solid fa-floppy-disk"></i></button></td>
+                        <td class="finance-value" style="color: var(--text-muted);">💰 ${costoMartin.toFixed(2)} €<br><small>${this.adminTranslations[this.currentLang].cost_martin_label} (lista)</small>${paidNet && Math.abs(paidNet - costoMartin) > 0.004 ? '<br><small>pagado con dto: ' + paidNet.toFixed(2) + ' €</small>' : ''}
+                            <div class="cost-edit"><input type="number" step="0.01" min="0" id="cl-${p.id}" value="${p.price_cost_list != null ? p.price_cost_list : p.price_cost_net}" title="Precio de lista de Martín"><input type="number" step="0.5" min="0" max="100" id="cd-${p.id}" value="${p.cost_discount_pct || 0}" title="Descuento %"><button class="btn-action" onclick="app.saveCost('${p.id}', event)" title="Guardar lista y descuento"><i class="fa-solid fa-floppy-disk"></i></button></div><small>lista € · dto %</small></td>
+                        <td class="finance-value" style="color: var(--text-muted);">🛃 ${arancel.toFixed(2)} €<br><small>${this.adminTranslations[this.currentLang].arancel_label}</small></td>
+                        <td class="finance-value" style="color: var(--text-main);">✅ ${costoReal.toFixed(2)} €<br><small>${this.adminTranslations[this.currentLang].cost_real_label}</small></td>
+                        <td class="finance-value" style="color: var(--tax-color);">🧾 ${igicImportacion.toFixed(3)} €<br><small>${this.adminTranslations[this.currentLang].igic_import_label}</small></td>
+                        <td class="finance-value" style="color: var(--text-muted);">🍽️ ${priceHorecaTotal.toFixed(2)} €<br><small>${this.adminTranslations[this.currentLang].horeca_label}</small></td>
+                        <td class="finance-value" style="color: var(--text-main);">
+                            <span class="math-symbol">↗</span><span class="margin-percent">${marginPercentHoreca.toFixed(1)}%</span>${marginHoreca.toFixed(2)} €<br><small>${this.adminTranslations[this.currentLang].margin_horeca_label}</small>
+                        </td>
+                        <td class="finance-value" style="color: var(--tax-color);"><span class="math-symbol">+</span>${igicHoreca.toFixed(2)} €<br><small>IGIC HORECA</small></td>
+                        <td class="finance-value" style="color: var(--brand-gold);">🛍️ ${priceRetailTotal.toFixed(2)} €<br><small>${this.adminTranslations[this.currentLang].retail_label}</small></td>
+                        <td class="finance-value" style="color: var(--text-main);">
+                            <span class="math-symbol">↗</span><span class="margin-percent">${marginPercentRetail.toFixed(1)}%</span>${marginRetail.toFixed(2)} €<br><small>${this.adminTranslations[this.currentLang].margin_retail_label}</small>
+                        </td>
+                        <td class="finance-value" style="color: var(--tax-color);"><span class="math-symbol">+</span>${igicRetail.toFixed(2)} €<br><small>IGIC Retail</small></td>
+                    </tr>`;
+                }).join('');
+            },
+
+            saveCost: async function (id, event) {
+                const list = parseFloat(document.getElementById('cl-' + id).value);
+                const disc = parseFloat(document.getElementById('cd-' + id).value) || 0;
+                if (isNaN(list) || list < 0 || disc < 0 || disc > 100) { alert('Revisa el precio de lista y el descuento (0-100%).'); return; }
+                const { error } = await this.db.from('products').update({ price_cost_list: list, cost_discount_pct: disc }).eq('id', id);
+                if (error) { alert('Error: ' + error.message); return; }
+                this.loadInventoryTable();
+                this.loadDashboardData();
+            },
+
+            updateSingleStock: async function (id, event) {
+                const input = document.getElementById('inv-' + id);
+                const newVal = parseInt(input.value);
+                const oldVal = parseInt(input.dataset.orig) || 0;
+                if (isNaN(newVal) || newVal < 0) { alert('Introduce un stock válido (0 o más).'); return; }
+                const { error } = await this.db.from('products').update({ stock: newVal }).eq('id', id);
+                if (error) {
+                    alert(this.adminTranslations[this.currentLang].error_stock_update + error.message);
+                } else {
+                    // Deja constancia en el historial de movimientos (ajuste manual)
+                    if (newVal !== oldVal) {
+                        const { error: movErr } = await this.db.from('stock_movements').insert({
+                            product_id: id, movement_type: 'ajuste', quantity: newVal - oldVal,
+                            note: 'Ajuste manual desde Catálogo (' + oldVal + ' → ' + newVal + ')', created_by: 'admin'
+                        });
+                        if (movErr) alert('Stock guardado, pero no se pudo anotar en el historial: ' + movErr.message);
+                    }
+                    input.dataset.orig = newVal;
+                    const btn = event.currentTarget;
+                    const originalHTML = btn.innerHTML;
+                    btn.style.background = 'var(--success)';
+                    btn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                    setTimeout(() => {
+                        btn.style.background = '';
+                        btn.innerHTML = originalHTML;
+                        this.loadInventoryTable();
+                        this.loadDashboardData();
+                    }, 1000);
+                }
+            },
+
+            toggleAvailability: async function (id, newStatus) {
+                const { error } = await this.db.from('products').update({ is_available: newStatus }).eq('id', id);
+                if (error) {
+                    alert(this.adminTranslations[this.currentLang].error_availability_update + error.message);
+                } else {
+                    this.loadInventoryTable();
+                }
+            },
+
+            loadCRM: async function () {
+                const { data: orders, error } = await this.db.from('orders').select('*');
+                if (error || !orders) {
+                    document.getElementById('crm-body').innerHTML = `<tr><td colspan="5" style="text-align:center;">${this.adminTranslations[this.currentLang].error_loading_data}</td></tr>`;
+                    return;
+                }
+
+                const customers = {};
+                orders.forEach(o => {
+                    if (o.payment_status !== 'paid') return;
+                    if (o.customer_name === 'Consumidor final') return; // ventas sin cliente identificado
+
+                    const isPlaceholder = /@manual\.local$/.test(o.customer_email || '');
+                    const email = isPlaceholder ? 'nombre:' + o.customer_name : o.customer_email;
+                    if (!customers[email]) {
+                        customers[email] = {
+                            name: o.customer_name,
+                            email: isPlaceholder ? '—' : email,
+                            phone: o.customer_phone || '-',
+                            totalSpent: 0,
+                            orderCount: 0,
+                            lastOrder: o.created_at
+                        };
+                    }
+                    customers[email].totalSpent += parseFloat(o.total_amount);
+                    customers[email].orderCount += 1;
+                    if (new Date(o.created_at) > new Date(customers[email].lastOrder)) {
+                        customers[email].lastOrder = o.created_at;
+                    }
+                });
+
+                const sortedCustomers = Object.values(customers).sort((a, b) => b.totalSpent - a.totalSpent);
+
+                const html = sortedCustomers.map(c => `
+                    <tr>
+                        <td><strong>${c.name}</strong><br><small style="color: var(--text-muted);">${c.phone}</small></td>
+                        <td>${c.email}</td>
+                        <td style="text-align: center;"><strong>${c.orderCount}</strong></td>
+                        <td style="color: var(--success); font-weight: 700;">${c.totalSpent.toFixed(2)} €</td>
+                        <td style="font-size: 0.9em; color: var(--text-muted);">${new Date(c.lastOrder).toLocaleDateString()}</td>
+                    </tr>
+                `).join('');
+
+                document.getElementById('crm-body').innerHTML = html || `<tr><td colspan="5" style="text-align:center;">${this.adminTranslations[this.currentLang].no_customers_recorded}</td></tr>`;
+            },
+
+            loadPromos: async function () {
+                try {
+                    const { data: promos, error } = await this.db.from('promotions').select('*').order('created_at', { ascending: false });
+                    if (error || !promos) {
+                        document.getElementById('promos-body').innerHTML = `<tr><td colspan="6" style="text-align:center;">${this.adminTranslations[this.currentLang].no_promos_data}</td></tr>`;
+                        return;
+                    }
+
+                    const html = promos.map(p => {
+                        const statusBadge = p.is_active ? 'badge-paid' : 'badge-pending';
+                        const statusText = p.is_active ? 'Activo' : 'Inactivo';
+                        const discountDisplay = p.type === 'percentage' ? `${p.discount_value}%` : `${p.discount_value}€`;
+
+                        return `<tr>
+                            <td><strong>${p.code || '(Automática)'}</strong></td>
+                            <td>${p.type === 'percentage' ? 'Porcentaje' : 'Cantidad Fija'}</td>
+                            <td>${discountDisplay}</td>
+                            <td>${p.min_cart_amount ? p.min_cart_amount + '€' : 'Sin mínimo'}</td>
+                            <td><span class="status-badge ${statusBadge}">${statusText}</span></td>
+                            <td style="display: flex; gap: 6px; align-items: center;">
+                                <button class="btn-action" onclick='app.openPromoModal(${JSON.stringify(p).replace(/"/g, '&quot;')})' title="Editar" style="padding: 4px 8px; background: var(--brand-gold); border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="btn-action" onclick="app.togglePromoStatus('${p.id}', ${!p.is_active})" title="Toggle" style="padding: 4px 8px; background: var(--sidebar-hover); border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+                                    <i class="fa-solid fa-toggle-${p.is_active ? 'on' : 'off'}"></i>
+                                </button>
+                                <button class="btn-action" onclick="app.deletePromo('${p.id}')" title="Eliminar" style="padding: 4px 8px; background: var(--danger); color: white; border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+                    }).join('');
+
+                    document.getElementById('promos-body').innerHTML = html;
+                } catch (err) {
+                    console.error("Error cargando promociones:", err);
+                    document.getElementById('promos-body').innerHTML = `<tr><td colspan="6" style="text-align:center;">${this.adminTranslations[this.currentLang].error_loading_data}</td></tr>`;
+                }
+            },
+
+            togglePromoStatus: async function (id, newStatus) {
+                try {
+                    const { error } = await this.db.from('promotions').update({ is_active: newStatus }).eq('id', id);
+                    if (error) {
+                        alert('Error: ' + error.message);
+                    } else {
+                        this.loadPromos();
+                    }
+                } catch (err) {
+                    console.error("Error cambiando estado de promo:", err);
+                }
+            },
+
+            deletePromo: async function (id) {
+                if (!confirm(this.adminTranslations[this.currentLang].confirm_delete_promo)) return;
+
+                try {
+                    const { error } = await this.db.from('promotions').delete().eq('id', id);
+                    if (error) {
+                        alert('Error al eliminar: ' + error.message);
+                    } else {
+                        this.showToast(this.adminTranslations[this.currentLang].toast_promo_deleted);
+                        this.loadPromos();
+                    }
+                } catch (err) {
+                    console.error('Error eliminando promo:', err);
+                    alert('Error al eliminar: ' + err.message);
+                }
+            },
+
+            loadResellers: async function () {
+                try {
+                    const { data: resellers, error } = await this.db.from('resellers').select('*').order('created_at', { ascending: false });
+                    if (error || !resellers) {
+                        document.getElementById('resellers-body').innerHTML = `<tr><td colspan="7" style="text-align:center;">${this.adminTranslations[this.currentLang].no_resellers_data}</td></tr>`;
+                        return;
+                    }
+
+                    const html = resellers.map(r => {
+                        const statusBadge = r.is_active ? 'badge-paid' : 'badge-pending';
+                        const statusText = r.is_active ? 'Activo' : 'Inactivo';
+                        const baseSales = r.total_sales || 0;
+                        const commissionRate = r.commission_rate || 0;
+                        const totalCommission = baseSales * (commissionRate / 100);
+
+                        return `<tr>
+                            <td><strong>${r.code}</strong></td>
+                            <td>${r.name}</td>
+                            <td><strong style="color: var(--success);">${baseSales.toFixed(2)} €</strong></td>
+                            <td>${commissionRate.toFixed(2)}%</td>
+                            <td><strong style="color: var(--brand-gold);">${totalCommission.toFixed(2)} €</strong></td>
+                            <td><span class="status-badge ${statusBadge}">${statusText}</span></td>
+                            <td style="display: flex; gap: 6px; align-items: center;">
+                                <button class="btn-action" onclick='app.openResellerModal(${JSON.stringify(r).replace(/"/g, '&quot;')})' title="Editar" style="padding: 4px 8px; background: var(--brand-gold); border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button class="btn-action" onclick="app.toggleResellerStatus('${r.id}', ${!r.is_active})" title="Toggle" style="padding: 4px 8px; background: var(--sidebar-hover); border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+                                    <i class="fa-solid fa-toggle-${r.is_active ? 'on' : 'off'}"></i>
+                                </button>
+                                <button class="btn-action" onclick="app.deleteReseller('${r.id}')" title="Eliminar" style="padding: 4px 8px; background: var(--danger); color: white; border: none; border-radius: 4px; cursor: pointer; transition: all 0.2s;">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>`;
+                    }).join('');
+
+                    document.getElementById('resellers-body').innerHTML = html;
+                } catch (err) {
+                    console.error("Error cargando resellers:", err);
+                    document.getElementById('resellers-body').innerHTML = `<tr><td colspan="7" style="text-align:center;">${this.adminTranslations[this.currentLang].error_loading_data}</td></tr>`;
+                }
+            },
+
+            toggleResellerStatus: async function (id, newStatus) {
+                try {
+                    const { error } = await this.db.from('resellers').update({ is_active: newStatus }).eq('id', id);
+                    if (error) {
+                        alert('Error: ' + error.message);
+                    } else {
+                        this.loadResellers();
+                    }
+                } catch (err) {
+                    console.error("Error cambiando estado de reseller:", err);
+                }
+            },
+
+            deleteReseller: async function (id) {
+                if (!confirm(this.adminTranslations[this.currentLang].confirm_delete_reseller)) return;
+
+                try {
+                    const { error } = await this.db.from('resellers').delete().eq('id', id);
+                    if (error) {
+                        alert('Error al eliminar: ' + error.message);
+                    } else {
+                        this.showToast(this.adminTranslations[this.currentLang].toast_reseller_deleted);
+                        this.loadResellers();
+                    }
+                } catch (err) {
+                    console.error('Error eliminando reseller:', err);
+                    alert('Error al eliminar: ' + err.message);
+                }
+            },
+
+            openPromoModal: function (data) {
+                const modal = document.getElementById('modal-promo');
+                const form = document.getElementById('form-promo');
+                form.reset();
+
+                if (data && typeof data === 'string') {
+                    try {
+                        data = JSON.parse(data);
+                    } catch (e) {
+                        console.error("Error parsing promo data:", e);
+                        data = null;
+                    }
+                }
+
+                if (data) {
+                    document.getElementById('promo-id').value = data.id || '';
+                    document.getElementById('promo-code').value = data.code || '';
+                    document.getElementById('promo-type').value = data.type || '';
+                    document.getElementById('promo-value').value = data.discount_value || '';
+                    document.getElementById('promo-min-cart').value = data.min_cart_amount || '';
+                } else {
+                    document.getElementById('promo-id').value = '';
+                }
+
+                modal.style.display = 'flex';
+                document.getElementById('promo-code').focus();
+            },
+
+            openResellerModal: function (data) {
+                const modal = document.getElementById('modal-reseller');
+                const form = document.getElementById('form-reseller');
+                form.reset();
+
+                if (data && typeof data === 'string') {
+                    try {
+                        data = JSON.parse(data);
+                    } catch (e) {
+                        console.error("Error parsing reseller data:", e);
+                        data = null;
+                    }
+                }
+
+                if (data) {
+                    document.getElementById('reseller-id').value = data.id || '';
+                    document.getElementById('reseller-code').value = data.code || '';
+                    document.getElementById('reseller-name').value = data.name || '';
+                    document.getElementById('reseller-commission').value = data.commission_rate || '';
+                } else {
+                    document.getElementById('reseller-id').value = '';
+                }
+
+                modal.style.display = 'flex';
+                document.getElementById('reseller-code').focus();
+            },
+
+            closeModals: function () {
+                document.getElementById('modal-promo').style.display = 'none';
+                document.getElementById('modal-reseller').style.display = 'none';
+            },
+
+            savePromo: async function (event) {
+                event.preventDefault();
+
+                const id = document.getElementById('promo-id').value;
+                const code = document.getElementById('promo-code').value.trim();
+                const type = document.getElementById('promo-type').value;
+                const value = parseFloat(document.getElementById('promo-value').value);
+                const minCart = document.getElementById('promo-min-cart').value ? parseFloat(document.getElementById('promo-min-cart').value) : null;
+
+                if (!type || isNaN(value)) {
+                    alert(this.adminTranslations[this.currentLang].error_promo_validation);
+                    return;
+                }
+
+                try {
+                    const payload = {
+                        code: code || null,
+                        type,
+                        discount_value: parseFloat(value),
+                        min_cart_amount: minCart ? parseFloat(minCart) : null,
+                        is_active: true
+                    };
+
+                    let result;
+                    if (id && id.trim()) {
+                        result = await this.db.from('promotions').update(payload).eq('id', id);
+                    } else {
+                        result = await this.db.from('promotions').insert([payload]);
+                    }
+
+                    if (result.error) {
+                        alert('Error: ' + result.error.message);
+                    } else {
+                        this.closeModals();
+                        this.showToast(id ? 'Cupón actualizado' : 'Cupón creado');
+                        this.loadPromos();
+                    }
+                } catch (err) {
+                    console.error('Error guardando promo:', err);
+                    alert('Error al guardar: ' + err.message);
+                }
+            },
+
+            saveReseller: async function (event) {
+                event.preventDefault();
+
+                const id = document.getElementById('reseller-id').value;
+                const code = document.getElementById('reseller-code').value.trim();
+                const name = document.getElementById('reseller-name').value.trim();
+                const commission = document.getElementById('reseller-commission').value ? parseFloat(document.getElementById('reseller-commission').value) : 0;
+
+                if (!code || !name) {
+                    alert(this.adminTranslations[this.currentLang].error_reseller_validation);
+                    return;
+                }
+
+                try {
+                    const payload = {
+                        code,
+                        name,
+                        commission_rate: parseFloat(commission),
+                        is_active: true
+                    };
+
+                    let result;
+                    if (id && id.trim()) {
+                        result = await this.db.from('resellers').update(payload).eq('id', id);
+                    } else {
+                        result = await this.db.from('resellers').insert([payload]);
+                    }
+
+                    if (result.error) {
+                        alert('Error: ' + result.error.message);
+                    } else {
+                        this.closeModals();
+                        this.showToast(id ? 'Socio actualizado' : 'Socio creado');
+                        this.loadResellers();
+                    }
+                } catch (err) {
+                    console.error('Error guardando reseller:', err);
+                    alert('Error al guardar: ' + err.message);
+                }
+            },
+
+            showToast: function (msg) {
+                const toast = document.createElement('div');
+                toast.style.cssText = 'position: fixed; bottom: 20px; right: 20px; background: #10b981; color: white; padding: 12px 20px; border-radius: 8px; z-index: 10000; font-weight: 600; animation: slideIn 0.3s ease;';
+                toast.textContent = '✓ ' + msg;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            },
+
+            toggleMobileMenu: function () {
+                const sidebar = document.querySelector('.sidebar');
+                const overlay = document.getElementById('sidebar-overlay');
+                sidebar.classList.toggle('mobile-open');
+                overlay.classList.toggle('active');
+            },
+
+            closeMobileMenu: function () {
+                const sidebar = document.querySelector('.sidebar');
+                const overlay = document.getElementById('sidebar-overlay');
+                sidebar.classList.remove('mobile-open');
+                overlay.classList.remove('active');
+            },
+
+            initMobileMenu: function () {
+                const menuBtn = document.getElementById('mobile-menu-btn');
+                const sidebar = document.querySelector('.sidebar');
+
+                const showMobileMenu = () => {
+                    if (window.innerWidth <= 768) {
+                        menuBtn.style.display = 'flex';
+                    } else {
+                        menuBtn.style.display = 'none';
+                        sidebar.classList.remove('mobile-open');
+                        document.getElementById('sidebar-overlay').classList.remove('active');
+                    }
+                };
+
+                showMobileMenu();
+                window.addEventListener('resize', showMobileMenu);
+
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', () => {
+                        if (window.innerWidth <= 768) {
+                            this.closeMobileMenu();
+                        }
+                    });
+                });
+            },
+
+            initModals: function () {
+                const modalPromo = document.getElementById('modal-promo');
+                const modalReseller = document.getElementById('modal-reseller');
+
+                modalPromo.addEventListener('click', (e) => {
+                    if (e.target === modalPromo) this.closeModals();
+                });
+                modalReseller.addEventListener('click', (e) => {
+                    if (e.target === modalReseller) this.closeModals();
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape') this.closeModals();
+                });
+            },
+
+            start: async function () {
+                this.initDB();
+                this.initMobileMenu();
+                this.initModals();
+
+                // Initialize language
+                const savedLang = localStorage.getItem('admin_lang') || 'es';
+                this.changeLanguage(savedLang);
+
+                const { data: { session }, error } = await this.db.auth.getSession();
+
+                if (error || !session) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                document.getElementById('user-email-display').textContent = session.user.email;
+                this.loadDashboardData();
+            }
+        };
+
+        // Copy each column header into its cells (data-label) so mobile CSS can show it on cards.
+        function labelTables() {
+            document.querySelectorAll('table').forEach(t => {
+                const heads = [...t.querySelectorAll('thead th')].map(th => th.textContent.replace(/\s+/g, ' ').trim());
+                t.querySelectorAll('tbody tr').forEach(tr => {
+                    [...tr.children].forEach((td, i) => {
+                        if (!td.hasAttribute('colspan')) td.dataset.label = heads[i] || '';
+                    });
+                });
+            });
+        }
+        let labelQueued = false;
+        new MutationObserver(() => {
+            if (labelQueued) return;
+            labelQueued = true;
+            requestAnimationFrame(() => { labelQueued = false; labelTables(); });
+        }).observe(document.body, { childList: true, subtree: true, characterData: true });
+
+        document.addEventListener('DOMContentLoaded', () => app.start());
+    </script>
+
+    <div id="modal-promo"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
+        <div
+            style="background: white; border-radius: 12px; padding: 32px; max-width: 500px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+            <h2 data-i18n="modal_promo_title"
+                style="font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; color: #2B0710; font-family: 'Playfair Display', serif;">
+                Gestionar Cupón</h2>
+
+            <form id="form-promo" onsubmit="app.savePromo(event)"
+                style="display: flex; flex-direction: column; gap: 16px;">
+                <input type="hidden" id="promo-id">
+
+                <div style="display: flex; flex-direction: column;">
+                    <label data-i18n="label_promo_code"
+                        style="font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Código
+                        del Cupón</label>
+                    <input type="text" id="promo-code"
+                        style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: monospace;">
+                </div>
+
+                <div style="display: flex; flex-direction: column;">
+                    <label data-i18n="label_promo_type"
+                        style="font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Tipo
+                        de Descuento *</label>
+                    <select id="promo-type" required
+                        style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
+                        <option value="" data-i18n="option_select_type">Seleccionar tipo...</option>
+                        <option value="percentage" data-i18n="option_percentage">Porcentaje (%)</option>
+                        <option value="fixed" data-i18n="option_fixed">Cantidad Fija (€)</option>
+                    </select>
+                </div>
+
+                <div style="display: flex; flex-direction: column;">
+                    <label data-i18n="label_promo_value"
+                        style="font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Valor
+                        del Descuento *</label>
+                    <input type="number" id="promo-value" required step="0.01" min="0"
+                        style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
+                </div>
+
+                <div style="display: flex; flex-direction: column;">
+                    <label data-i18n="label_promo_min_cart"
+                        style="font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Mínimo
+                        de Carrito (€)</label>
+                    <input type="number" id="promo-min-cart" step="0.01" min="0"
+                        style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="button" onclick="app.closeModals()" data-i18n="btn_cancel"
+                        style="flex: 1; padding: 12px; border: 2px solid #cbd5e1; background: transparent; border-radius: 8px; font-weight: 600; cursor: pointer; color: #64748b; transition: all 0.3s;">
+                        Cancelar
+                    </button>
+                    <button type="submit" data-i18n="btn_save"
+                        style="flex: 1; padding: 12px; background: #C89F5D; color: #2B0710; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-reseller"
+        style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; justify-content: center; align-items: center;">
+        <div
+            style="background: white; border-radius: 12px; padding: 32px; max-width: 500px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+            <h2 data-i18n="modal_reseller_title"
+                style="font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; color: #2B0710; font-family: 'Playfair Display', serif;">
+                Gestionar Socio</h2>
+
+            <form id="form-reseller" onsubmit="app.saveReseller(event)"
+                style="display: flex; flex-direction: column; gap: 16px;">
+                <input type="hidden" id="reseller-id">
+
+                <div style="display: flex; flex-direction: column;">
+                    <label data-i18n="label_reseller_code"
+                        style="font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Código
+                        del Socio *</label>
+                    <input type="text" id="reseller-code" required
+                        style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem; font-family: monospace;">
+                </div>
+
+                <div style="display: flex; flex-direction: column;">
+                    <label data-i18n="label_reseller_name"
+                        style="font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Nombre
+                        del Socio *</label>
+                    <input type="text" id="reseller-name" required
+                        style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
+                </div>
+
+                <div style="display: flex; flex-direction: column;">
+                    <label data-i18n="label_reseller_commission"
+                        style="font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">Comisión
+                        (%)</label>
+                    <input type="number" id="reseller-commission" step="0.01" min="0" max="100"
+                        style="padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.95rem;">
+                </div>
+
+                <div style="display: flex; gap: 12px; margin-top: 24px;">
+                    <button type="button" onclick="app.closeModals()" data-i18n="btn_cancel"
+                        style="flex: 1; padding: 12px; border: 2px solid #cbd5e1; background: transparent; border-radius: 8px; font-weight: 600; cursor: pointer; color: #64748b; transition: all 0.3s;">
+                        Cancelar
+                    </button>
+                    <button type="submit" data-i18n="btn_save"
+                        style="flex: 1; padding: 12px; background: #C89F5D; color: #2B0710; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                        Guardar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</body>
+
+</html>

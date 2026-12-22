@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* Brand: Atlántico (deep Atlantic navy) + celeste argentino + canary sun.
+     "wine-600" is reserved for red-wine (Tinto) accents only. */
+  --color-brand-900: #0f2a44;
+  --color-brand-800: #173a5c;
+  --color-brand-700: #1f4d7a;
+  --color-brand-600: #2a6399;
+
+  --color-sky-500: #74acdf;
+  --color-sky-700: #2a6fa8;
+
+  --color-sun-500: #e3a72f;
+  --color-sun-600: #c98f1c;
+
+  --color-wine-600: #7a1832;
+
+  --color-stone-50: #faf9f7;
+  --color-stone-100: #f2f0eb;
+  --color-stone-800: #2d2b2a;
+  --color-stone-900: #1a1918;
+
+  --font-serif: "Playfair Display", serif;
+  --font-sans: "Montserrat", sans-serif;
+}
+
+body {
+  background-color: var(--color-stone-50);
+  color: var(--color-stone-800);
+}
+
+.canary-stripe {
+  background: linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #ffffff 33.33%,
+    #00a1e4 33.33%,
+    #00a1e4 66.66%,
+    #fcd116 66.66%,
+    #fcd116 100%
+  );
+}
+
+.btn-pop:active {
+  transform: scale(0.92);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop {
+  animation: pop 0.3s ease-out forwards;
+}
+
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Lanzarote volcanic rock (picón): natural-color texture, with only a light
+   dark veil so the footer text stays readable. */
+.picon-bg {
+  background-color: #141210;
+  /* Layers: soft navy fade at the top (ties in with the hero tone), dark veil
+     for legibility, then the rock tile at native resolution (1:1, no
+     stretching). The tile is mirrored so it repeats seamlessly. */
+  background-image:
+    linear-gradient(180deg, rgba(15, 42, 68, 0.26) 0%, rgba(15, 42, 68, 0) 60%),
+    linear-gradient(rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0.5)),
+    url("/images/picon-tile-m.webp");
+  background-size: auto, auto, 1584px 792px;
+  background-position: 0 0, 0 0, center top;
+  background-repeat: no-repeat, no-repeat, repeat;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+}
+@media (min-width: 769px) {
+  .picon-bg {
+    background-image:
+      linear-gradient(180deg, rgba(15, 42, 68, 0.26) 0%, rgba(15, 42, 68, 0) 60%),
+      linear-gradient(rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0.5)),
+      url("/images/picon-tile.webp");
+    background-size: auto, auto, 3168px 792px;
+  }
+}

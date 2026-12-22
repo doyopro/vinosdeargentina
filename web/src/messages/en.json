@@ -1,0 +1,433 @@
+{
+  "badge": "Argentine wines, straight to your table",
+  "heroSubtitle": "The global prestige of Argentine wine, from the immensity of the Andes straight to the Canary Islands.",
+  "heroPerks": "Free pickup in Lanzarote · Delivery across the Canary Islands",
+  "exploreCatalog": "Explore Catalog",
+  "catalogTitle": "2026 Catalog",
+  "catalogInfo": "Minimum order €50 · Free shipping from €200 (below that, €20) · Shipping to the Canary Islands only, not mainland Spain · Free pick-up in Playa Honda (Lanzarote)",
+  "filters": {
+    "all": "All",
+    "tinto": "Reds",
+    "blanco": "Whites",
+    "rosado": "Rosés",
+    "title": "Filters",
+    "type": "Type",
+    "clear": "Clear filters",
+    "provincia": "Province",
+    "todas": "All"
+  },
+  "sort": {
+    "default": "Sort by price",
+    "asc": "Price: Low to High",
+    "desc": "Price: High to Low"
+  },
+  "region": {
+    "cuyo": "Mendoza / Cuyo Region",
+    "norte": "Northern Argentina",
+    "patagonia": "Argentine Patagonia"
+  },
+  "noResults": "No wines found.",
+  "logisticsNoteStrong": "Note:",
+  "logisticsNote": "Logistics and delivery times may vary depending on the destination island.",
+  "horecaTitle": "HORECA Attention in the Canary Islands",
+  "horecaSubtitle": "Exclusive conditions and specialized advice for building your wine list.",
+  "horecaCta": "Contact an Advisor",
+  "footerCopyright": "© 2026 VinoArgentino.es. All rights reserved.",
+  "poweredBy": "Powered by Doyo",
+  "unitPrice": "Unit Price",
+  "incTax": "(IGIC incl.)",
+  "boxOf": "Box ({n} u.)",
+  "addToCart": "Add to Cart",
+  "featuredTitle": "Recommended",
+  "featuredBadge": "Recommended",
+  "outOfStock": "Sold out",
+  "deliveryNote": "Minimum order €50. Free pick-up in Playa Honda (Lanzarote), to be arranged. Shipping to the Canary Islands only: free from €200; below that, €20 (IGIC included).",
+  "cartClose": "Close cart",
+  "cartRemove": "Remove",
+  "cartDecrease": "Remove one",
+  "cartIncrease": "Add one",
+  "specialTitle": "Special Selection",
+  "specialSubtitle": "Cases put together by us to discover Argentina",
+  "packBottles": "{n, plural, one {# bottle} other {# bottles}}",
+  "packSave": "You save {n} €",
+  "packIncludes": "Includes",
+  "packShowWines": "Show the wines",
+  "packHideWines": "Hide the wines",
+  "packFeatured": "Featured",
+  "packAddAria": "Add {name} to cart",
+  "wineType": {
+    "tinto": "Red",
+    "blanco": "White",
+    "rosado": "Rosé"
+  },
+  "cartEmpty": "The cart is empty",
+  "cartTitle": "Your Cart",
+  "cartTotal": "Total",
+  "checkout": "Proceed to Payment",
+  "bottleUnit": "Bottle (75 cl)",
+  "bottleUnitPlural": "btl.",
+  "boxLabel": "Box of {n}",
+  "boxesUnit": "Box(es)",
+  "checkoutPage": {
+    "backToShop": "Back to Shop",
+    "title": "Checkout",
+    "subtitle": "Selected cases directly from Argentina to Canary Islands",
+    "step1": "Shipping Details",
+    "fullName": "Full Name *",
+    "nameRequired": "Name is required",
+    "email": "Email *",
+    "emailInvalid": "Invalid email",
+    "phone": "Phone",
+    "island": "Island *",
+    "selectIsland": "Select island...",
+    "address": "Full Address *",
+    "postal": "Postal Code *",
+    "step2": "Payment Method",
+    "promoLabel": "Do you have a partner or discount code?",
+    "promoPlaceholder": "Code...",
+    "apply": "Apply",
+    "payNow": "Pay Now",
+    "yourOrder": "Your Order",
+    "productAmount": "Product Amount",
+    "discount": "Discount",
+    "taxableBase": "Taxable Base",
+    "taxes": "Taxes (7% IGIC)",
+    "total": "TOTAL",
+    "emptyCart": "Your cart is empty",
+    "backToShopLink": "Back to shop",
+    "processingPayment": "Processing secure payment...",
+    "promoCouponApplied": "Coupon {code} applied ({pct}%)",
+    "promoResellerApplied": "PARTNER code applied: {name}",
+    "promoInvalid": "Invalid or non-applicable code",
+    "promoError": "Error validating code",
+    "paymentNotReady": "Payment is still being prepared. Please wait a moment and try again.",
+    "paymentInitFailed": "We couldn't start the payment. Check your details and try again",
+    "paymentRetry": "Retry",
+    "pricingUpdating": "Updating total...",
+    "deliveryTitle": "Delivery method",
+    "deliveryShipping": "Shipping to the Canary Islands",
+    "deliveryShippingDesc": "Free from €{threshold}; below that, €{fee} (IGIC included). Delivery within 7 days at most.",
+    "deliveryPickup": "Pick up in Playa Honda (Lanzarote)",
+    "deliveryPickupDesc": "Free. Pick-up date to be arranged with you.",
+    "pickupNote": "We will contact you to agree the day and time for pick-up in Playa Honda (Lanzarote). We don't need your address.",
+    "summaryShipping": "Shipping",
+    "summaryPickup": "Pick-up in Playa Honda",
+    "free": "Free",
+    "freeShippingHint": "You are €{amount} away from free shipping.",
+    "minOrderWarning": "The minimum order is €{min}. You are €{missing} short.",
+    "bigOrders": "Large order or wholesale? Message us on WhatsApp and we will arrange it."
+  },
+  "confirmationPage": {
+    "thankYou": "Thank you for your purchase!",
+    "successMessage": "Your order has been confirmed and processed. We will contact you by email or WhatsApp to arrange delivery.",
+    "errorTitle": "Attention",
+    "errorMessage": "Payment was completed, but there was an error syncing with the database. Please contact support.",
+    "orderNumber": "Order Number",
+    "backToStore": "Back to Store",
+    "whatsappSupport": "WhatsApp Support",
+    "footer": "VinoArgentino.es · Canarias 2026"
+  },
+  "legal": {
+    "draftNotice": "Draft pending review",
+    "backToShop": "Back to shop",
+    "updated": "Text in square brackets is pending confirmation.",
+    "aviso": {
+      "title": "Legal notice",
+      "sections": [
+        {
+          "h": "1. Website owner",
+          "p": [
+            "In compliance with Spanish Law 34/2002 on Information Society Services and Electronic Commerce (LSSI-CE), the owner of this website is:",
+            "Owner: Nicolas A. Civatti · Tax ID: X9258142K · Address: Goleta 5, San Bartolomé, Las Palmas · Email: nicolas.doyopro@gmail.com · Phone: +34 633 706 676."
+          ]
+        },
+        {
+          "h": "2. Purpose",
+          "p": [
+            "This website (VinoArgentino.es) presents and sells Argentine wines online, by the bottle and in packs, to customers aged 18 or over, with delivery to the Canary Islands.",
+            "Accessing and using the site makes you a user and implies acceptance of this legal notice."
+          ]
+        },
+        {
+          "h": "3. Intellectual and industrial property",
+          "p": [
+            "Texts, photographs, designs, logos, trademarks and other content on the site belong to Nicolas A. Civatti or to third parties who have authorised their use, and are protected by intellectual and industrial property law. Reproduction, distribution or modification without express authorisation is forbidden. Winery and wine names and trademarks belong to their respective owners."
+          ]
+        },
+        {
+          "h": "4. Liability",
+          "p": [
+            "The owner strives to keep the information on the site up to date and accurate, but does not guarantee the absence of errors or uninterrupted availability. Prices and product availability may change without notice.",
+            "The owner is not responsible for the content of third-party sites linked from this website."
+          ]
+        },
+        {
+          "h": "5. Governing law and jurisdiction",
+          "p": [
+            "This legal notice is governed by Spanish law. For any dispute, unless consumer law provides otherwise, the parties submit to the courts of Arrecife (Lanzarote)."
+          ]
+        }
+      ]
+    },
+    "privacidad": {
+      "title": "Privacy policy",
+      "sections": [
+        {
+          "h": "1. Data controller",
+          "p": [
+            "Nicolas A. Civatti, Tax ID X9258142K, registered at Goleta 5, San Bartolomé, Las Palmas. Data protection contact: nicolas.doyopro@gmail.com."
+          ]
+        },
+        {
+          "h": "2. Data we process",
+          "p": [
+            "To handle your order we process: name, email, phone, delivery address (including island and postcode) and order data (products, amounts, promo code if used).",
+            "We do not store your card details: payment is made directly on Stripe's payment gateway."
+          ]
+        },
+        {
+          "h": "3. Purpose and legal basis",
+          "p": [
+            "Handling and delivering your order, and answering your enquiries: performance of a contract (art. 6.1.b GDPR).",
+            "Meeting tax, accounting and invoicing obligations: legal obligation (art. 6.1.c GDPR).",
+            "Fraud prevention and payment security: legitimate interest (art. 6.1.f GDPR)."
+          ]
+        },
+        {
+          "h": "4. Retention",
+          "p": [
+            "We keep data for as long as the commercial relationship lasts and, afterwards, blocked for the statutory limitation periods applicable to tax, commercial and consumer obligations (generally, up to six years)."
+          ]
+        },
+        {
+          "h": "5. Recipients",
+          "p": [
+            "Stripe, as payment service provider. Supabase, as technology provider hosting the data. Carriers or couriers, when the order is shipped. Public authorities, where legally required.",
+            "Some of these providers may process data outside the European Economic Area with appropriate safeguards (for example, standard contractual clauses). Shop data is stored on servers located in the European Union (Ireland)."
+          ]
+        },
+        {
+          "h": "6. Your rights",
+          "p": [
+            "You can exercise your rights of access, rectification, erasure, objection, restriction and portability by writing to nicolas.doyopro@gmail.com, stating your request and attaching a copy of your ID where necessary.",
+            "If you believe your data is not being handled properly, you can lodge a complaint with the Spanish Data Protection Agency (www.aepd.es)."
+          ]
+        }
+      ]
+    },
+    "cookies": {
+      "title": "Cookie policy",
+      "sections": [
+        {
+          "h": "1. What we use",
+          "p": [
+            "This site only uses technical cookies and local storage that are strictly necessary for it to work. They do not require consent."
+          ]
+        },
+        {
+          "h": "2. Details",
+          "p": [
+            "Shopping cart: stores in your browser the products you add (local storage).",
+            "Language: remembers whether you prefer Spanish or English.",
+            "Age verification: remembers that you confirmed you are 18 or over.",
+            "Temporary order data: during checkout your delivery details are kept in your browser to complete the process.",
+            "Payment: Stripe's payment gateway may use its own technical and fraud-prevention mechanisms while the payment form loads."
+          ]
+        },
+        {
+          "h": "3. Analytics and advertising",
+          "p": [
+            "We currently use no analytics or advertising cookies. If we add them in the future, we will tell you and ask for your consent before activating them."
+          ]
+        },
+        {
+          "h": "4. How to remove them",
+          "p": [
+            "You can clear the site's storage from your browser settings. If you do, your cart will be emptied and you will be asked your age again."
+          ]
+        }
+      ]
+    },
+    "condiciones": {
+      "title": "Terms of purchase",
+      "sections": [
+        {
+          "h": "1. Scope",
+          "p": [
+            "These terms govern the purchase of wines through this website, owned by Nicolas A. Civatti (Tax ID X9258142K). By placing an order you accept these terms."
+          ]
+        },
+        {
+          "h": "2. Products and prices",
+          "p": [
+            "Prices are shown in euros and include IGIC. Wines are sold by the bottle and in packs, with a minimum order of €50 (IGIC included, after discounts). For larger purchases or wholesale, contact us on WhatsApp. We reserve the right to correct obvious pricing errors before confirming an order."
+          ]
+        },
+        {
+          "h": "3. Sales to adults only",
+          "p": [
+            "Alcoholic beverages are sold exclusively to people aged 18 or over. By purchasing you declare that you are; proof of age may be requested on delivery."
+          ]
+        },
+        {
+          "h": "4. Ordering process",
+          "p": [
+            "Add products to your cart, complete your delivery details and pay. You will receive an order confirmation by email [PENDING: confirm once order emails are live]. The contract is formed once payment is confirmed."
+          ]
+        },
+        {
+          "h": "5. Payment",
+          "p": [
+            "Payment is made by card through Stripe. We do not store your card details."
+          ]
+        },
+        {
+          "h": "6. Delivery",
+          "p": [
+            "You can pick up your order free of charge in Playa Honda (Lanzarote), by arrangement, or request shipping to the Canary Islands from Lanzarote. Shipping is free for orders of €200 or more (product amount including IGIC, after discounts) and costs €20 (IGIC included) below that; the cost is shown in the summary before payment. See the Shipping and returns page for details."
+          ]
+        },
+        {
+          "h": "7. Right of withdrawal",
+          "p": [
+            "As a consumer you have the right to withdraw from the purchase within 14 calendar days of receipt, without giving a reason, subject to the legal exceptions that apply (for example, products that have been unsealed or that cannot be returned by their nature). For bottles, we only accept returns of unopened products in their original packaging, and return costs are borne by the customer.",
+            "To exercise it, write to nicolas.doyopro@gmail.com stating your order number."
+          ]
+        },
+        {
+          "h": "8. Warranty and customer service",
+          "p": [
+            "Products are covered by the legal guarantee of conformity under consumer law (three years from delivery). For any issue: nicolas.doyopro@gmail.com · +34 633 706 676."
+          ]
+        },
+        {
+          "h": "9. Governing law",
+          "p": [
+            "These terms are governed by Spanish law. You may also use the European online dispute resolution platform."
+          ]
+        }
+      ]
+    },
+    "envios": {
+      "title": "Shipping and returns",
+      "sections": [
+        {
+          "h": "1. Pick-up in Playa Honda (Lanzarote)",
+          "p": [
+            "You can pick up your order free of charge in Playa Honda (Lanzarote). The day and time are arranged with you by email or phone. We will give you the exact address and hours when we confirm your order."
+          ]
+        },
+        {
+          "h": "2. Shipping",
+          "p": [
+            "Orders ship from Lanzarote to the Canary Islands (we do not ship to mainland Spain). Shipping is free for orders of €200 or more (product amount including IGIC, after discounts). Below €200 shipping costs €20 (IGIC included), shown in the order summary before payment. For large orders, write to us and we will arrange the shipping.",
+            "Delivery time: up to 7 days from payment confirmation. Pick-up at Playa Honda is arranged with you."
+          ]
+        },
+        {
+          "h": "3. Broken or damaged bottle",
+          "p": [
+            "Check the package when you receive it. If a bottle arrives broken or damaged, let us know within 48 hours of delivery by writing to nicolas.doyopro@gmail.com, with photos of the package and the product. We will arrange a replacement or refund."
+          ]
+        },
+        {
+          "h": "4. Returns",
+          "p": [
+            "Returns follow the Terms of purchase (right of withdrawal). Write to us at nicolas.doyopro@gmail.com before sending anything so we can tell you how to proceed. Unless the product is defective or the error is ours, return costs are borne by the customer."
+          ]
+        }
+      ]
+    }
+  },
+  "footerNav": {
+    "label": "Site links",
+    "bodegas": "Wineries",
+    "shop": "Shop",
+    "aviso": "Legal notice",
+    "privacidad": "Privacy",
+    "cookies": "Cookies",
+    "condiciones": "Terms of purchase",
+    "envios": "Shipping & returns",
+    "packs": "Packs"
+  },
+  "bodegasPage": {
+    "title": "Wineries",
+    "subtitle": "The high-altitude wineries behind our selection.",
+    "winery": "Winery",
+    "viewWines": "See their wines",
+    "wines": "{n, plural, one {# wine} other {# wines}}"
+  },
+  "ageGate": {
+    "title": "vinoargentino.es",
+    "question": "Are you over 18?",
+    "hint": "We need to confirm your age to enter.",
+    "yes": "Yes, I'm over 18",
+    "no": "No"
+  },
+  "priceBottle": "{price} € / bottle",
+  "caseLine": "Case of {n} · {total} €",
+  "addCase": "Add case of {n}",
+  "wineSheet": {
+    "backToShop": "← Back to shop",
+    "altitude": "Altitude",
+    "zone": "Area",
+    "grape": "Grape",
+    "alcohol": "Alcohol",
+    "serveTemp": "Serving temperature",
+    "vineyard": "The vineyard",
+    "soil": "Soil",
+    "winemaking": "Winemaking",
+    "tasting": "Tasting notes",
+    "look": "Look",
+    "nose": "Nose",
+    "palate": "Palate",
+    "didYouKnow": "Did you know…?",
+    "place": "The place",
+    "pairing": "Ideal with",
+    "why": "Why we chose it",
+    "howToServe": "How to serve it",
+    "temperature": "Temperature",
+    "aging": "Cellaring and decanting",
+    "vintage": "Vintage"
+  },
+  "tagline": "Argentine wines, straight to your table",
+  "partner": {
+    "collab": "Selection in collaboration with",
+    "title": "Our partner",
+    "blurb": "We work with De Altura Wines to bring you wines from Argentine wineries."
+  },
+  "packSeeDetail": "See details",
+  "packSheet": {
+    "label": "Special Selection",
+    "backToShop": "← Back to the shop",
+    "perPack": "{price} € / pack",
+    "bottlesLine": "{n, plural, one {# bottle} other {# bottles}}",
+    "addPack": "Add pack to cart",
+    "proposal": "The proposal",
+    "wines": "The wines in this pack",
+    "enjoy": "How to enjoy it",
+    "idealFor": "Ideal for",
+    "others": "Other packs",
+    "viewWine": "View wine",
+    "serve": "Serve at",
+    "pairing": "Pairing",
+    "soldOut": "Sold out",
+    "looseValue": "Value if bought separately"
+  },
+  "carouselPrev": "Previous packs",
+  "carouselNext": "Next packs",
+  "packsPage": {
+    "eyebrow": "Selections and discounts",
+    "title": "Packs & offers",
+    "subtitle": "Packs of high-altitude Argentine wines, made for gifting or discovering, plus automatic discounts on larger orders.",
+    "packsTitle": "Selection packs",
+    "packsSubtitle": "Each pack has a fixed price, so you save versus buying the bottles separately.",
+    "offersTitle": "Volume discounts",
+    "offersSubtitle": "The more you order, the less you pay. No codes needed.",
+    "tierPct": "{pct}% off",
+    "tierFrom": "On orders from €{amount} (excl. IGIC)",
+    "offersNote": "The discount applies automatically in the cart. It cannot be combined with other discounts: the largest one applies. Shipping is never discounted (free from €200, €20 below). Minimum order €50.",
+    "catalogCta": "See the full catalog"
+  },
+  "specialAll": "See all packs"
+}
