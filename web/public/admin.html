@@ -980,6 +980,10 @@
                         <label class="mv-field" style="margin-top:12px;">Dirección fiscal<input id="mv-taxaddr" type="text" placeholder="Calle, CP, localidad, provincia"></label>
                     </div>
                     <label class="mv-field" style="margin-top: 12px;">Notas<textarea id="mv-notes" rows="2"></textarea></label>
+                    <label style="display:flex; gap:8px; align-items:flex-start; font-size:0.85rem; margin-top:12px; padding:10px; background:#f1f5f9; border-radius:6px;">
+                        <input type="checkbox" id="mv-prepend" style="margin-top:3px;">
+                        <span><b>Ya descontado del stock</b> (salida pendiente de facturar). Marca esto si estas botellas ya las sacaste del stock antes: no se descuentan otra vez y se tachan de pendientes.<br><small id="mv-pend-hint" style="color:#64748b;"></small></span>
+                    </label>
 
                     <div class="mv-summary" id="mv-summary"></div>
                     <div id="mv-warnings"></div>
@@ -1489,6 +1493,7 @@
                 if (clearFields) {
                     ['mv-name', 'mv-email', 'mv-taxname', 'mv-taxid', 'mv-taxaddr', 'mv-notes'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
                     const d = document.getElementById('mv-discount'); if (d) d.value = 0;
+                    const pp = document.getElementById('mv-prepend'); if (pp) pp.checked = false;
                     const r = document.getElementById('mv-result'); if (r) r.innerHTML = '';
                 }
             },
@@ -1528,6 +1533,8 @@
                 v('mv-taxname', o.customer_tax_name); v('mv-taxid', o.customer_tax_id); v('mv-taxaddr', o.customer_tax_address);
                 v('mv-notes', o.notes);
                 v('mv-disc-mode', 'eur'); v('mv-discount', parseFloat(o.valor_descuento) || 0);
+                const { data: bl } = await this.db.from('stock_out_billing').select('id').eq('order_id', o.id).is('reverted_at', null).limit(1);
+                document.getElementById('mv-prepend').checked = !!(bl && bl.length);
                 this._editing = { id: o.id, number: o.invoice_number };
                 document.getElementById('mv-submit').innerHTML = '<i class="fa-solid fa-check"></i> Guardar cambios' + (o.invoice_number ? ' (mantiene ' + o.invoice_number + ')' : '');
                 document.getElementById('mv-result').innerHTML = `<div class="mv-warn">Editando ${o.invoice_number || 'venta'} · ${o.invoice_downloaded_at ? 'ya descargada · ' : ''}se devuelve al stock lo anterior y se descuenta lo nuevo. <button onclick="app.cancelManualEdit()" style="margin-left:8px; padding:3px 8px; border:1px solid #92400e; background:transparent; border-radius:4px; cursor:pointer;">Cancelar edición</button></div>`;
@@ -1550,12 +1557,16 @@
                 document.getElementById('so-lines').innerHTML = '';
                 this.addSalidaLine();
                 const names = {}; (prods || []).forEach(p => names[p.id] = p.name);
-                const { data: mv } = await this.db.from('stock_movements').select('*').eq('movement_type', 'salida_sin_factura').order('created_at', { ascending: false }).limit(100);
+                const mv = await this.fetchSalidas();
                 const RL = { entregado: 'Entregado', rotura: 'Rotura', uso_propio: 'Uso propio', muestra: 'Muestra', otro: 'Otro' };
-                document.getElementById('so-body').innerHTML = (mv || []).length ? mv.map(m => {
+                document.getElementById('so-body').innerHTML = mv.length ? mv.map(m => {
                     const rev = !!m.reverted_at;
-                    const cost = Math.abs(m.quantity) * (parseFloat(m.unit_cost_net) || 0);
-                    return `<tr style="${rev ? 'opacity:0.5; text-decoration: line-through;' : ''}"><td>${new Date(m.created_at).toLocaleDateString()}</td><td>${names[m.product_id] || m.product_id}</td><td>${Math.abs(m.quantity)}</td><td>${RL[m.reason] || m.reason || ''}</td><td>${m.label || ''}</td><td>${cost.toFixed(2)} €</td><td>${rev ? '<small>deshecha</small>' : `<button class="btn-action" onclick="app.revertSalida('${m.id}')" title="Deshacer (devuelve al stock)" style="padding:3px 8px; background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i></button>`}</td></tr>`;
+                    const cost = m.qty * (parseFloat(m.unit_cost_net) || 0);
+                    let est = '';
+                    if (rev) est = '<small>deshecha</small>';
+                    else if (m.reason === 'entregado') est = m.pend === 0 ? '<small style="color:#15803d;">facturada</small>' : (m.billed ? `<small style="color:#b45309;">pendiente ${m.pend} de ${m.qty}</small>` : '<small style="color:#b45309;">pendiente de facturar</small>');
+                    const undo = !rev && !m.billed ? `<button class="btn-action" onclick="app.revertSalida('${m.id}')" title="Deshacer (devuelve al stock)" style="padding:3px 8px; background:#fee2e2; color:#b91c1c; border:none; border-radius:4px; cursor:pointer;"><i class="fa-solid fa-rotate-left"></i></button>` : '';
+                    return `<tr style="${rev ? 'opacity:0.5; text-decoration: line-through;' : ''}"><td>${new Date(m.created_at).toLocaleDateString()}</td><td>${names[m.product_id] || m.product_id}</td><td>${m.qty}</td><td>${RL[m.reason] || m.reason || ''}</td><td>${m.label || ''}</td><td>${cost.toFixed(2)} €</td><td>${est} ${undo}</td></tr>`;
                 }).join('') : '<tr><td colspan="7" style="text-align:center;">Todavía no hay salidas.</td></tr>';
             },
 
@@ -1580,6 +1591,14 @@
                 this.loadSalidas();
             },
 
+            fetchSalidas: async function () {
+                const { data: mv } = await this.db.from('stock_movements').select('*').eq('movement_type', 'salida_sin_factura').order('created_at', { ascending: false }).limit(300);
+                const { data: bl } = await this.db.from('stock_out_billing').select('movement_id, qty, reverted_at');
+                const billed = {};
+                (bl || []).filter(b => !b.reverted_at).forEach(b => { billed[b.movement_id] = (billed[b.movement_id] || 0) + b.qty; });
+                return (mv || []).map(m => Object.assign({}, m, { qty: Math.abs(m.quantity), billed: billed[m.id] || 0, pend: m.reverted_at ? 0 : Math.abs(m.quantity) - (billed[m.id] || 0) }));
+            },
+
             manualProducts: [],
 
             loadManualSale: async function () {
@@ -1597,6 +1616,13 @@
                 }
                 if (!document.querySelector('#mv-lines .mv-line')) this.addManualLine();
                 this.manualRecalc();
+                try {
+                    const outs = (await this.fetchSalidas()).filter(m => m.reason === 'entregado' && m.pend > 0);
+                    const byProd = {}; outs.forEach(m => byProd[m.product_id] = (byProd[m.product_id] || 0) + m.pend);
+                    const names = {}; (this.manualProducts || []).forEach(p => names[p.id] = p.name);
+                    const txt = Object.keys(byProd).map(id => (names[id] || id) + ' ' + byProd[id]).join(' · ');
+                    document.getElementById('mv-pend-hint').textContent = txt ? 'Pendientes de facturar: ' + txt : 'Ahora no hay salidas pendientes de facturar.';
+                } catch (e) { /* sin aviso */ }
             },
 
             addManualLine: function () {
@@ -1718,7 +1744,8 @@
                     p_tax_name: document.getElementById('mv-taxname').value.trim() || null,
                     p_tax_id: document.getElementById('mv-taxid').value.trim() || null,
                     p_tax_address: document.getElementById('mv-taxaddr').value.trim() || null,
-                    p_notes: document.getElementById('mv-notes').value.trim() || null
+                    p_notes: document.getElementById('mv-notes').value.trim() || null,
+                    p_use_pending: document.getElementById('mv-prepend').checked
                 };
                 const editing = this._editing;
                 const { data, error } = editing
@@ -1782,7 +1809,7 @@
                     const { data: products } = await this.db.from('products').select('*');
                     const { data: expenses } = await this.db.from('tax_expenses').select('doc_date, igic_amount, cost_amount');
                     const { data: purchases } = await this.db.from('stock_movements').select('product_id, quantity, unit_cost_net').eq('movement_type', 'compra');
-                    const { data: salidas } = await this.db.from('stock_movements').select('quantity, unit_cost_net, reverted_at').eq('movement_type', 'salida_sin_factura');
+                    const salidas = (await this.fetchSalidas()).map(m => ({ quantity: -m.qty, pend: m.pend, unit_cost_net: m.unit_cost_net, reverted_at: m.reverted_at, reason: m.reason }));
 
                     // KPI TOTALS
                     let grossSales = 0, discounts = 0, netIncome = 0, taxes = 0, commissions = 0;
@@ -1988,7 +2015,7 @@
                     });
                     const extraAll = (expenses || []).reduce((a, g) => a + (parseFloat(g.cost_amount) || 0), 0);
                     let salidasUnits = 0, salidasCost = 0;
-                    (salidas || []).filter(m => !m.reverted_at).forEach(m => { salidasUnits += Math.abs(m.quantity); salidasCost += Math.abs(m.quantity) * (parseFloat(m.unit_cost_net) || 0); });
+                    (salidas || []).filter(m => !m.reverted_at && (m.reason !== 'entregado' || m.pend > 0)).forEach(m => { const u = m.reason === 'entregado' ? m.pend : Math.abs(m.quantity); salidasUnits += u; salidasCost += u * (parseFloat(m.unit_cost_net) || 0); });
                     let investPaid = extraAll;
                     (purchases || []).forEach(m => { investPaid += (parseFloat(m.quantity) || 0) * (parseFloat(m.unit_cost_net) || 0); });
                     let stockCostList = 0, stockPvpNet = 0, stockUnits = 0;
