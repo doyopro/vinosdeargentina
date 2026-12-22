@@ -666,6 +666,34 @@
         .invest-table td small { display: block; color: var(--text-muted); font-size: 0.72rem; font-weight: 400; }
         .invest-table .pos { color: #15803d; font-weight: 700; } .invest-table .neg { color: #b91c1c; font-weight: 700; }
         .invest-foot { font-size: 0.74rem; color: var(--text-muted); padding: 10px 20px 16px; line-height: 1.45; }
+        .biz-h { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin: 26px 0 10px; display: flex; align-items: center; gap: 8px; }
+        .biz-h small { text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 0.76rem; }
+        .biz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+        .biz-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; }
+        .biz-card h4 { font-size: 0.8rem; font-weight: 800; color: var(--text-main); margin: 0 0 2px; display: flex; justify-content: space-between; gap: 8px; }
+        .biz-card .sub { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 10px; }
+        .biz-big { font-size: 1.9rem; font-weight: 800; color: var(--text-main); line-height: 1.1; }
+        .biz-big.pos { color: #15803d; } .biz-big.neg { color: #b91c1c; }
+        .biz-kv { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid #f1f5f9; font-size: 0.86rem; }
+        .biz-kv span:first-child { color: var(--text-muted); } .biz-kv b { text-align: right; }
+        .biz-kv .pos { color: #15803d; } .biz-kv .neg { color: #b91c1c; }
+        .biz-kv small { display: block; font-weight: 400; color: var(--text-muted); font-size: 0.7rem; }
+        .biz-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+        .biz-hero .biz-card { background: linear-gradient(180deg, #fff, #f8fafc); }
+        .biz-hero .lbl { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+        .biz-bars { margin: 6px 0 8px; }
+        .biz-bar { display: grid; grid-template-columns: 92px 1fr auto; align-items: center; gap: 8px; font-size: 0.74rem; margin: 4px 0; }
+        .biz-bar > div { height: 12px; background: #f1f5f9; border-radius: 99px; overflow: hidden; }
+        .biz-bar > div > i { display: block; height: 100%; border-radius: 99px; }
+        .biz-bar b { font-variant-numeric: tabular-nums; }
+        .c-tarifa { background: #cbd5e1; } .c-fact { background: #e3a72f; } .c-real { background: #ef4444; } .c-pag { background: #f97316; } .c-stock { background: #74acdf; } .c-pend { background: #f59e0b; }
+        .biz-wtable { width: 100%; font-size: 0.82rem; border-collapse: collapse; }
+        .biz-wtable th { text-align: right; font-size: 0.68rem; color: var(--text-muted); font-weight: 700; padding: 4px 6px; text-transform: uppercase; }
+        .biz-wtable td { text-align: right; padding: 6px; border-top: 1px solid #f1f5f9; }
+        .biz-wtable th:first-child, .biz-wtable td:first-child { text-align: left; }
+        .biz-note { font-size: 0.74rem; color: var(--text-muted); line-height: 1.45; margin-top: 10px; }
+        .biz-btn { display: inline-block; margin-top: 10px; padding: 8px 12px; border: none; border-radius: 8px; background: #e2e8f0; color: #334155; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+        .biz-btn.gold { background: var(--brand-gold); color: var(--text-main); }
         .invest-bar { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
         .invest-bar > span { display: block; height: 100%; background: linear-gradient(90deg, #74acdf, #e3a72f); }
         #invest-panel { margin-bottom: 30px; }
@@ -744,100 +772,9 @@
                     <option value="year">Este año</option>
                     <option value="all">Todo</option>
                 </select>
-                <span class="dash-note">Ventas facturadas = pedidos cobrados + ventas manuales aún sin cobrar. Importes sin IGIC; el stock y lo pendiente son siempre el total actual.</span>
+                <span class="dash-note">Las ventas dependen del periodo. Stock, sin justificar y dinero invertido son siempre el total de hoy. Importes sin IGIC salvo que se diga lo contrario.</span>
             </div>
-            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 lg:gap-6 mb-8">
-                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-start justify-between gap-2 mb-4">
-                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_net_sales">Ventas netas</h4>
-                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-money-bill-wave"></i></div>
-                    </div>
-                    <div class="flex items-baseline gap-2 mt-auto">
-                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-net-sales">0,00 €</h2>
-                    </div>
-                    <div class="kpi-sub" id="metric-net-sub"></div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-start justify-between gap-2 mb-4">
-                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_gross_margin">Margen bruto</h4>
-                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-lg"><i class="fa-solid fa-arrow-trend-up"></i></div>
-                    </div>
-                    <div class="flex items-center flex-wrap gap-2 mt-auto">
-                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-margin-amount">0,00 €</h2>
-                        <span class="px-2 py-1 text-[11px] font-bold text-green-700 bg-green-100 rounded-md" id="metric-margin-percent">0%</span>
-                    </div>
-                    <div class="kpi-sub" id="metric-margin-sub"></div>
-                    <div class="kpi-sub" id="metric-margin-list"></div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-start justify-between gap-2 mb-4">
-                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_collected">Cobrado</h4>
-                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-check"></i></div>
-                    </div>
-                    <div class="flex items-baseline gap-2 mt-auto">
-                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-collected">0,00 €</h2>
-                    </div>
-                    <div class="kpi-sub" id="metric-collected-sub"></div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-start justify-between gap-2 mb-4">
-                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_pending">Pendiente de cobro</h4>
-                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-hourglass-half"></i></div>
-                    </div>
-                    <div class="flex items-baseline gap-2 mt-auto">
-                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-pending">0,00 €</h2>
-                    </div>
-                    <div class="kpi-sub" id="metric-pending-sub"></div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-start justify-between gap-2 mb-4">
-                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" id="metric-tax-title">IGIC a liquidar</h4>
-                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-file-invoice-dollar"></i></div>
-                    </div>
-                    <div class="flex items-baseline gap-2 mt-auto">
-                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-tax">0,00 €</h2>
-                    </div>
-                    <div class="kpi-sub" id="metric-tax-sub"></div>
-                    <div class="kpi-sub" id="metric-tax-sub2"></div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-start justify-between gap-2 mb-4">
-                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_boxes_sold">Botellas vendidas</h4>
-                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-wine-bottle"></i></div>
-                    </div>
-                    <div class="flex items-baseline gap-2 mt-auto">
-                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-boxes">0,00 €</h2>
-                    </div>
-                    <div class="kpi-sub" id="metric-boxes-sub"></div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-start justify-between gap-2 mb-4">
-                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2" data-i18n="metric_stock">Stock (botellas)</h4>
-                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-lg"><i class="fa-solid fa-boxes-stacked"></i></div>
-                    </div>
-                    <div class="flex items-baseline gap-2 mt-auto">
-                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-stock">0,00 €</h2>
-                    </div>
-                    <div class="kpi-sub" id="metric-stock-sub"></div>
-                </div>
-
-                <div class="bg-white rounded-xl shadow-sm border border-stone-100 p-5 flex flex-col justify-between h-full hover:shadow-md transition-shadow duration-200">
-                    <div class="flex items-start justify-between gap-2 mb-4">
-                        <h4 class="text-xs font-bold text-stone-400 uppercase tracking-wider line-clamp-2">Ticket medio</h4>
-                        <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-green-50 text-green-600 flex items-center justify-center text-lg"><i class="fa-solid fa-receipt"></i></div>
-                    </div>
-                    <div class="flex items-baseline gap-2 mt-auto">
-                        <h2 class="text-2xl lg:text-3xl font-bold text-stone-800" id="metric-ticket">0,00 €</h2>
-                    </div>
-                    <div class="kpi-sub" id="metric-ticket-sub"></div>
-                </div>
-            </div>
+            <div id="biz"><div style="padding:30px; text-align:center; color:var(--text-muted);">Cargando...</div></div>
 
             <div class="dash-trio">
                 <div class="panel">
@@ -848,16 +785,6 @@
                     <div class="panel-header"><h3><i class="fa-solid fa-triangle-exclamation"></i> Atención</h3></div>
                     <div id="alerts-body" class="alerts-body"></div>
                 </div>
-            </div>
-
-            <div class="panel" id="invest-panel">
-                <div class="panel-header"><h3><i class="fa-solid fa-scale-unbalanced-flip"></i> Resumen del negocio <small style="font-weight:500; color:var(--text-muted); font-size:0.75rem;">(acumulado · importes sin IGIC)</small></h3></div>
-                <div class="table-wrapper">
-                    <table class="invest-table">
-                        <tbody id="invest-body"></tbody>
-                    </table>
-                </div>
-                <p class="invest-foot"><b>Coste real</b> = precio de lista de Martín × 1,10 (arancel 10%), <b>sin</b> el 20% de descuento: es la base para fijar tus PVP y medir tu margen. El 20% se muestra aparte como ahorro extra.</p>
             </div>
 
             <div class="dash-split">
@@ -2063,36 +1990,6 @@
                         stockBottles += st;
                         invValue += st * costBreakdown(pr.price_cost_list != null ? pr.price_cost_list : pr.price_cost_net).costoReal;
                     });
-                    const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-                    set('metric-net-sales', fmt(netIncome));
-                    set('metric-net-sub', paidCount + (paidCount === 1 ? ' pedido' : ' pedidos') + (discounts > 0 ? ' · desc. ' + fmt(discounts) : ''));
-                    set('metric-margin-amount', fmt(marginList));
-                    set('metric-margin-percent', marginListPct + '%');
-                    set('metric-margin-list', 'Con dto. de Martín: ' + fmt(marginAmount) + ' (+' + fmt(dtoSaving) + ' de ahorro)');
-                    set('metric-margin-sub', 'Sobre coste real ' + fmt(Math.max(totalCOGSList, totalCOGS)) + (commissions > 0 ? ' · Comisiones ' + fmt(commissions) : '') + (extraCosts > 0 ? ' · Extras ' + fmt(extraCosts) : ''));
-                    set('metric-collected', fmt(collected));
-                    set('metric-collected-sub', 'IGIC incluido');
-                    set('metric-pending', fmt(pendingTotal));
-                    set('metric-pending-sub', pendingCount ? pendingCount + (pendingCount === 1 ? ' venta' : ' ventas') + ' sin cobrar' : 'Nada pendiente');
-                    set('metric-boxes', totalBoxes);
-                    set('metric-boxes-sub', 'en el periodo');
-                    set('metric-stock', stockBottles);
-                    set('metric-stock-sub', 'en almacén ahora');
-
-                    // IGIC soportado real: facturas cargadas en "Gastos con IGIC"
-                    let igicSop = 0, nExp = 0;
-                    (expenses || []).forEach(g => {
-                        if (inPeriod(g.doc_date + 'T12:00:00')) { igicSop += parseFloat(g.igic_amount) || 0; nExp++; }
-                    });
-                    const igicLiq = taxes - igicSop;
-                    set('metric-tax-title', igicLiq >= 0 ? 'IGIC a ingresar' : 'IGIC a favor');
-                    set('metric-tax', fmt(Math.abs(igicLiq)));
-                    set('metric-tax-sub', 'Repercutido (ventas) ' + fmt(taxes));
-                    const igicSopAll = (expenses || []).reduce((a, g) => a + (parseFloat(g.igic_amount) || 0), 0);
-                    set('metric-tax-sub2', 'Soportado (pagado) ' + fmt(igicSop) + (!nExp ? (igicSopAll > 0 ? ' · ' + fmt(igicSopAll) + ' en otros periodos' : ' · sin facturas cargadas') : ''));
-                    set('metric-ticket', fmt(paidCount ? netIncome / paidCount : 0));
-                    set('metric-ticket-sub', 'Web ' + webCount + ' · Manual ' + manualCount);
-                    set('metric-stock-sub', 'valor ' + fmt(invValue) + ' a coste real (sin dto.)');
 
                     // Tendencia 6 meses
                     const now = new Date(), months = [];
@@ -2119,69 +2016,162 @@
                         ? alerts.slice(0, 8).map(a => `<div class="alert-item alert-${a[0]}"><i class="fa-solid ${a[1]}"></i><span>${a[2]}</span></div>`).join('')
                         : '<div class="alert-item alert-ok"><i class="fa-solid fa-circle-check"></i><span>Todo en orden: sin stock bajo ni cobros pendientes.</span></div>';
 
-                    // ===== RESUMEN DEL NEGOCIO (acumulado) =====
-                    let salesAll = 0, goodsAll = 0, pvpAll = 0, cogsAll = 0, cogsAllList = 0, commAll = 0;
-                    (orders || []).forEach(o => {
-                        const inv = o.payment_status === 'paid' || (o.payment_status === 'pending' && o.sale_channel === 'manual');
-                        if (!inv) return;
-                        const tt = parseFloat(o.total_amount) || 0, sh = parseFloat(o.shipping_amount) || 0;
-                        const bg = parseFloat(o.base_imponible != null ? o.base_imponible : (tt - sh) / (1 + IGIC_RATE));
-                        salesAll += bg + sh / (1 + IGIC_RATE);
-                        goodsAll += bg;
-                        let oc = 0, ocl = 0, opvp = 0;
-                        (Array.isArray(o.items) ? o.items : []).forEach(it => { const r = processOrderItem(it, products); oc += r.cogs; ocl += r.cogsList; opvp += r.pvpNet; });
-                        const real = o.cogs_total != null ? parseFloat(o.cogs_total) : oc;
-                        cogsAll += real; cogsAllList += Math.max(ocl, real);
-                        pvpAll += Math.max(opvp, bg);
-                        if (o.promo_type === 'RESELLER' && o.promo_code && resellers) {
-                            const rs = resellers.find(r => r.code && r.code.toUpperCase() === o.promo_code.toUpperCase());
-                            if (rs && rs.commission_rate) commAll += bg * (rs.commission_rate / 100);
-                        }
-                    });
-                    const extraAll = (expenses || []).reduce((a, g) => a + (parseFloat(g.cost_amount) || 0), 0);
-                    let salidasUnits = 0, salidasCost = 0;
-                    (salidas || []).filter(m => !m.reverted_at && (m.reason !== 'entregado' || m.pend > 0)).forEach(m => { const u = m.reason === 'entregado' ? m.pend : Math.abs(m.quantity); salidasUnits += u; salidasCost += u * (parseFloat(m.unit_cost_net) || 0); });
-                    let investPaid = extraAll;
-                    (purchases || []).forEach(m => { investPaid += (parseFloat(m.quantity) || 0) * (parseFloat(m.unit_cost_net) || 0); });
-                    let stockCostList = 0, stockPvpNet = 0, stockUnits = 0;
+                    // ===== VISTA GENERAL (nueva) =====
+                    const salidasFull = await this.fetchSalidas();
+                    const pct = (a, b) => b > 0 ? (a / b * 100).toFixed(1).replace('.', ',') + '%' : '-';
+                    const sgn = (v) => (v > 0 ? '+' : v < 0 ? '- ' : '') + fmt(Math.abs(v));
+                    const cls = (v) => v >= 0 ? 'pos' : 'neg';
+                    const prodById = {}; (products || []).forEach(pr => { prodById[pr.id] = pr; });
+                    const paidU = (pr) => costBreakdown(pr.price_cost_net).costoReal;                 // coste con descuento (lo que pagaste)
+                    const realU = (pr) => costBreakdown(pr.price_cost_list != null ? pr.price_cost_list : pr.price_cost_net).costoReal; // coste real (sin 20%)
+                    const pvpU = (pr) => parseFloat(pr.price_retail) || 0;                              // PVP web con IGIC
+                    const bar = (label, val, max, c) => `<div class="biz-bar"><span>${label}</span><div><i class="${c}" style="width:${max > 0 ? Math.max(1, Math.min(100, val / max * 100)) : 0}%"></i></div><b>${fmt(val)}</b></div>`;
+
+                    // --- Existencias
+                    let stU = 0, stPaid = 0, stReal = 0, stPvp = 0;
+                    const stockRows = [];
                     (products || []).forEach(pr => {
                         const st = Math.max(0, parseInt(pr.stock) || 0);
-                        stockUnits += st;
-                        stockCostList += st * costBreakdown(pr.price_cost_list != null ? pr.price_cost_list : pr.price_cost_net).costoReal;
-                        stockPvpNet += st * (parseFloat(pr.price_retail) || 0) / (1 + IGIC_RATE);
+                        if (!st) return;
+                        stU += st; stPaid += st * paidU(pr); stReal += st * realU(pr); stPvp += st * pvpU(pr);
+                        stockRows.push({ name: pr.name, st });
                     });
-                    const avgPvp = stockUnits ? stockPvpNet / stockUnits : 0;
-                    const pct = (a, b) => b > 0 ? (a / b * 100).toFixed(1).replace('.', ',') + '%' : '-';
-                    const pm = (v) => `<span class="${v >= 0 ? 'pos' : 'neg'}">${v > 0 ? '+' : ''}${fmt(v)}</span>`;
-                    const stockMargin = stockPvpNet - stockCostList;
-                    const discGiven = Math.max(0, pvpAll - goodsAll);
-                    const marginReal = salesAll - cogsAllList - commAll - extraAll;
-                    const dtoSave = cogsAllList - cogsAll;
-                    const marginTotal = marginReal + dtoSave;
+                    stockRows.sort((a, b) => b.st - a.st);
+                    const stPvpNet = stPvp / (1 + IGIC_RATE);
+                    const maxSt = stockRows.length ? stockRows[0].st : 1;
+
+                    // --- Sin justificar (salidas entregadas pendientes de facturar) y otras salidas
+                    const pendBy = {}; let otrasU = 0, otrasCost = 0;
+                    salidasFull.filter(m => !m.reverted_at).forEach(m => {
+                        const pr = prodById[m.product_id]; if (!pr) return;
+                        if (m.reason === 'entregado') { if (m.pend > 0) pendBy[m.product_id] = (pendBy[m.product_id] || 0) + m.pend; }
+                        else { otrasU += m.qty; otrasCost += m.qty * paidU(pr); }
+                    });
+                    let pU = 0, pPaid = 0, pReal = 0, pPvp = 0;
+                    const pendRows = Object.entries(pendBy).map(([id, q]) => {
+                        const pr = prodById[id]; pU += q; pPaid += q * paidU(pr); pReal += q * realU(pr); pPvp += q * pvpU(pr);
+                        return { name: pr.name, q, pvp: q * pvpU(pr) };
+                    }).sort((a, b) => b.q - a.q);
+
+                    // --- Ventas del periodo por tipo
+                    const cats = { web: { t: 'Web', ic: 'fa-globe', note: 'Tienda online' }, fs: { t: 'Factura simplificada', ic: 'fa-receipt', note: 'Particulares (el precio lo pones tú)' }, fc: { t: 'Factura normal', ic: 'fa-building', note: 'Empresas (B2B): lo facturado es lo cobrado' }, otro: { t: 'Sin factura emitida', ic: 'fa-circle-question', note: '' } };
+                    Object.values(cats).forEach(c => Object.assign(c, { n: 0, bot: 0, net: 0, igic: 0, tarifa: 0, real: 0, paid: 0, comm: 0, pend: 0 }));
+                    let igicRep = 0;
+                    (orders || []).forEach(o => {
+                        const inv = o.payment_status === 'paid' || (o.payment_status === 'pending' && o.sale_channel === 'manual');
+                        if (!inv || !inPeriod(o.created_at)) return;
+                        const tt = parseFloat(o.total_amount) || 0, sh = parseFloat(o.shipping_amount) || 0, shNet = sh / (1 + IGIC_RATE);
+                        const bg = parseFloat(o.base_imponible != null ? o.base_imponible : (tt - sh) / (1 + IGIC_RATE));
+                        const ig = parseFloat(o.igic_amount != null ? o.igic_amount : (tt - sh) - bg) + (sh - shNet);
+                        let oc = 0, ocl = 0, opvp = 0, bot = 0;
+                        (Array.isArray(o.items) ? o.items : []).forEach(it => { const r = processOrderItem(it, products); oc += r.cogs; ocl += r.cogsList; opvp += r.pvpNet; bot += r.bottles; });
+                        const paid = o.cogs_total != null ? parseFloat(o.cogs_total) : oc;
+                        const k = o.sale_channel !== 'manual' ? 'web' : (o.invoice_type === 'FS' ? 'fs' : (o.invoice_type === 'FC' ? 'fc' : 'otro'));
+                        const c = cats[k];
+                        c.n++; c.bot += bot; c.net += bg + shNet; c.igic += ig; igicRep += ig;
+                        c.paid += paid; c.real += Math.max(ocl, paid); c.tarifa += Math.max(opvp, bg) + shNet;
+                        if (o.payment_status === 'pending') c.pend += tt;
+                        if (o.promo_type === 'RESELLER' && o.promo_code && resellers) {
+                            const rs = resellers.find(r => r.code && r.code.toUpperCase() === o.promo_code.toUpperCase());
+                            if (rs && rs.commission_rate) c.comm += bg * (rs.commission_rate / 100);
+                        }
+                    });
+                    const extraP = (expenses || []).reduce((a, g) => a + (inPeriod(g.doc_date + 'T12:00:00') ? (parseFloat(g.cost_amount) || 0) : 0), 0);
+                    const T = { n: 0, bot: 0, net: 0, tarifa: 0, real: 0, paid: 0, comm: 0, pend: 0 };
+                    Object.values(cats).forEach(c => ['n', 'bot', 'net', 'tarifa', 'real', 'paid', 'comm', 'pend'].forEach(f => T[f] += c[f]));
+                    const mReal = T.net - T.real - T.comm - extraP;       // margen sobre coste real
+                    const mDto = T.net - T.paid - T.comm - extraP;        // margen con tu descuento de Martín
+                    const saleCard = (c) => {
+                        if (!c.n) return '';
+                        const mr = c.net - c.real - c.comm, md = c.net - c.paid - c.comm, desc = Math.max(0, c.tarifa - c.net), mx = Math.max(c.tarifa, c.net, c.real);
+                        return `<div class="biz-card"><h4><span><i class="fa-solid ${c.ic}"></i> ${c.t}</span><span style="font-weight:600;color:var(--text-muted)">${c.n} · ${c.bot} bot.</span></h4>
+                            <div class="sub">${c.note}</div>
+                            <div class="biz-big">${fmt(c.net)}</div><div class="sub">facturado sin IGIC</div>
+                            <div class="biz-bars">${bar('Tarifa PVP', c.tarifa, mx, 'c-tarifa')}${bar('Facturado', c.net, mx, 'c-fact')}${bar('Coste real', c.real, mx, 'c-real')}${bar('Coste pagado', c.paid, mx, 'c-pag')}</div>
+                            <div class="biz-kv"><span>Descuento sobre tarifa</span><b class="${desc > 0.005 ? 'neg' : ''}">${desc > 0.005 ? '- ' + fmt(desc) + ' (' + pct(desc, c.tarifa) + ')' : 'a tarifa'}</b></div>
+                            <div class="biz-kv"><span>Margen sobre coste real</span><b class="${cls(mr)}">${sgn(mr)} (${pct(mr, c.net)})</b></div>
+                            <div class="biz-kv"><span>Margen con tu descuento<small>lo que de verdad ganas</small></span><b class="${cls(md)}">${sgn(md)} (${pct(md, c.net)})</b></div>
+                            <div class="biz-kv"><span>IGIC repercutido</span><b>${fmt(c.igic)}</b></div>
+                            ${c.pend > 0 ? `<div class="biz-kv"><span>Pendiente de cobro</span><b class="neg">${fmt(c.pend)}</b></div>` : ''}</div>`;
+                    };
+
+                    // --- IGIC y cobros
+                    let igicSop = 0, nExp = 0;
+                    (expenses || []).forEach(g => { if (inPeriod(g.doc_date + 'T12:00:00')) { igicSop += parseFloat(g.igic_amount) || 0; nExp++; } });
+                    const igicLiq = igicRep - igicSop;
+                    let cobrado = 0, pendTot = 0, pendN = 0;
+                    (orders || []).forEach(o => {
+                        if (o.payment_status === 'pending' && o.sale_channel === 'manual') { pendTot += parseFloat(o.total_amount) || 0; pendN++; }
+                        if (o.payment_status === 'paid' && inPeriod(o.created_at)) cobrado += parseFloat(o.total_amount) || 0;
+                    });
+
+                    // --- Dinero invertido (acumulado)
+                    let salesAll = 0;
+                    (orders || []).forEach(o => {
+                        if (!(o.payment_status === 'paid' || (o.payment_status === 'pending' && o.sale_channel === 'manual'))) return;
+                        const tt = parseFloat(o.total_amount) || 0, sh = parseFloat(o.shipping_amount) || 0;
+                        salesAll += parseFloat(o.base_imponible != null ? o.base_imponible : (tt - sh) / (1 + IGIC_RATE)) + sh / (1 + IGIC_RATE);
+                    });
+                    const extraAll = (expenses || []).reduce((a, g) => a + (parseFloat(g.cost_amount) || 0), 0);
+                    let investPaid = extraAll;
+                    (purchases || []).forEach(m => { investPaid += (parseFloat(m.quantity) || 0) * (parseFloat(m.unit_cost_net) || 0); });
                     const recovered = investPaid > 0 ? Math.min(100, salesAll / investPaid * 100) : 0;
                     const missing = Math.max(0, investPaid - salesAll);
-                    const row = (label, val, note, cls) => `<tr class="${cls || ''}"><td>${label}</td><td>${val}</td><td class="note">${note || ''}</td></tr>`;
-                    const sec = (t) => `<tr class="sec"><td colspan="3">${t}</td></tr>`;
-                    document.getElementById('invest-body').innerHTML =
-                        sec('Tu stock · ' + stockUnits + ' botellas') +
-                        row('Coste real de reponerlo', fmt(stockCostList), 'lista de Martín × 1,10, sin el 20%') +
-                        row('Valor a PVP publicado', fmt(stockPvpNet), 'precio web sin IGIC · PVP medio ' + fmt(avgPvp) + ' por botella') +
-                        row('Margen si lo vendes todo a PVP', pm(stockMargin), pct(stockMargin, stockPvpNet) + ' sobre la venta', 'tot') +
-                        sec('Lo vendido hasta hoy') +
-                        row('Ventas facturadas', fmt(salesAll), 'incluye lo pendiente de cobro') +
-                        row('A PVP publicado habría sido', fmt(pvpAll), 'lo que valían esas botellas en la web') +
-                        row('Descuentos y precios especiales', discGiven > 0 ? '<span class="neg">- ' + fmt(discGiven) + '</span>' : fmt(0), pct(discGiven, pvpAll) + ' por debajo del PVP') +
-                        row('Coste real de lo vendido', fmt(cogsAllList), 'sin el 20% de Martín') +
-                        (commAll > 0 ? row('Comisiones de revendedores', fmt(commAll), '') : '') +
-                        (extraAll > 0 ? row('Despacho y costes extra', fmt(extraAll), 'gestión de importación') : '') +
-                        (salidasUnits > 0 ? row('Salidas de stock sin facturar', fmt(salidasCost), salidasUnits + ' botellas (entregas, roturas, uso propio) · no restado del margen') : '') +
-                        row('Margen sobre coste real', pm(marginReal), pct(marginReal, salesAll) + ' de las ventas · con PVP completo sería ' + pct(stockPvpNet - stockCostList, stockPvpNet), 'tot') +
-                        row('+ Ahorro por el 20% de Martín', pm(dtoSave), 'coste que pagaste de verdad: ' + fmt(cogsAll)) +
-                        row('= Margen total con tu descuento', pm(marginTotal), pct(marginTotal, salesAll) + ' de las ventas', 'tot') +
-                        sec('Dinero invertido') +
-                        row('Invertido en compras', fmt(investPaid), 'lo pagado + arancel 10% + despacho') +
-                        row('Recuperado con tus ventas', recovered.toFixed(0) + '%<div class="invest-bar"><span style="width:' + recovered + '%"></span></div>', 'ventas netas ÷ invertido') +
-                        row('Faltan por vender', missing > 0 ? fmt(missing) : '<span class="pos">Recuperado</span>', missing > 0 && avgPvp ? '≈ ' + Math.ceil(missing / avgPvp) + ' botellas a PVP medio' : '', 'tot');
+                    const avgPvpNet = stU ? stPvpNet / stU : 0;
+                    const perLbl = { quarter: 'este trimestre', month: 'este mes', prev: 'el mes anterior', year: 'este año', all: 'todo el tiempo' }[periodSel];
+
+                    document.getElementById('biz').innerHTML = `
+                        <div class="biz-hero">
+                            <div class="biz-card"><div class="lbl">Ventas ${perLbl}</div><div class="biz-big">${fmt(T.net)}</div><div class="sub">${T.n} ventas · ${T.bot} botellas · sin IGIC</div></div>
+                            <div class="biz-card"><div class="lbl">Margen sobre coste real</div><div class="biz-big ${cls(mReal)}">${sgn(mReal)}</div><div class="sub">${pct(mReal, T.net)} de las ventas · sin contar tu 20% de Martín</div></div>
+                            <div class="biz-card"><div class="lbl">Margen con tu descuento</div><div class="biz-big ${cls(mDto)}">${sgn(mDto)}</div><div class="sub">${pct(mDto, T.net)} · lo que de verdad ganas</div></div>
+                        </div>
+
+                        <div class="biz-h"><i class="fa-solid fa-boxes-stacked"></i> 1 · Existencias <small>(stock real de hoy)</small></div>
+                        <div class="biz-grid">
+                            <div class="biz-card"><h4>${stU} botellas en el depósito</h4><div class="sub">cuatro formas de valorarlas</div>
+                                <div class="biz-kv"><span>Coste con descuento<small>lo que pagaste (lista × 0,8 × 1,10)</small></span><b>${fmt(stPaid)}</b></div>
+                                <div class="biz-kv"><span>Coste real<small>lista de Martín × 1,10</small></span><b>${fmt(stReal)}</b></div>
+                                <div class="biz-kv"><span>PVP web sin IGIC</span><b>${fmt(stPvpNet)}</b></div>
+                                <div class="biz-kv"><span>PVP web con IGIC<small>precio que ve el cliente</small></span><b>${fmt(stPvp)}</b></div>
+                                <div class="biz-kv"><span>Margen si lo vendes todo a PVP</span><b class="${cls(stPvpNet - stReal)}">${sgn(stPvpNet - stReal)} (${pct(stPvpNet - stReal, stPvpNet)})</b></div></div>
+                            <div class="biz-card"><h4>Stock por vino</h4><div class="sub">botellas</div><div class="biz-bars">${stockRows.map(r => `<div class="biz-bar" style="grid-template-columns:130px 1fr 28px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.name}</span><div><i class="c-stock" style="width:${r.st / maxSt * 100}%"></i></div><b>${r.st}</b></div>`).join('') || 'Sin stock'}</div></div>
+                        </div>
+
+                        <div class="biz-h"><i class="fa-solid fa-triangle-exclamation"></i> 2 · Salidas sin justificar <small>(botellas retiradas aún sin factura)</small></div>
+                        <div class="biz-card">
+                            ${pU ? `<h4>${pU} botellas por facturar o justificar</h4><div class="sub">no cuentan como venta ni en el margen hasta que las factures</div>
+                            <table class="biz-wtable"><thead><tr><th>Vino</th><th>Bot.</th><th>A PVP (sin IGIC)</th></tr></thead><tbody>${pendRows.map(r => `<tr><td>${r.name}</td><td>${r.q}</td><td>${fmt(r.pvp / (1 + IGIC_RATE))}</td></tr>`).join('')}</tbody></table>
+                            <div class="biz-kv"><span>Valor a PVP (sin IGIC / con IGIC)</span><b>${fmt(pPvp / (1 + IGIC_RATE))} / ${fmt(pPvp)}</b></div>
+                            <div class="biz-kv"><span>Coste real / coste pagado</span><b>${fmt(pReal)} / ${fmt(pPaid)}</b></div>
+                            <button class="biz-btn gold" onclick="app.switchView('manual', document.querySelector(&quot;.nav-item[onclick*='manual']&quot;))">Facturarlas (Nueva venta)</button> <button class="biz-btn" onclick="app.switchView('salidas', document.querySelector(&quot;.nav-item[onclick*='salidas']&quot;))">Ver salidas</button>`
+                            : '<div class="alert-item alert-ok"><i class="fa-solid fa-circle-check"></i><span>Todo lo que ha salido del stock está facturado o justificado.</span></div>'}
+                            ${otrasU ? `<div class="biz-note">Además: ${otrasU} botellas de roturas, muestras o uso propio (coste ${fmt(otrasCost)}), ya justificadas, no restadas del margen.</div>` : ''}
+                        </div>
+
+                        <div class="biz-h"><i class="fa-solid fa-cash-register"></i> 3 · Ventas ${perLbl} <small>(sin IGIC, por tipo de factura)</small></div>
+                        <div class="biz-grid">${saleCard(cats.web)}${saleCard(cats.fs)}${saleCard(cats.fc)}${saleCard(cats.otro)}${T.n ? '' : '<div class="biz-card">Sin ventas en este periodo.</div>'}</div>
+                        ${extraP > 0 ? `<div class="biz-note">Los márgenes de arriba ya restan ${fmt(extraP)} de despacho y costes extra de importación de este periodo.</div>` : ''}
+                        <div class="biz-note"><b>Tarifa PVP</b> = lo que valían esas botellas al precio de la web. <b>Facturado</b> = lo que pusiste en la factura. <b>Coste real</b> = lista de Martín × 1,10. <b>Coste pagado</b> = con tu 20% de descuento.</div>
+
+                        <div class="biz-h"><i class="fa-solid fa-file-invoice-dollar"></i> 4 · IGIC y cobros</div>
+                        <div class="biz-grid">
+                            <div class="biz-card"><h4>IGIC ${perLbl}</h4><div class="sub">no es tu ganancia: es de Hacienda</div>
+                                <div class="biz-kv"><span>Repercutido (en tus facturas)</span><b>${fmt(igicRep)}</b></div>
+                                <div class="biz-kv"><span>Soportado (pagado en compras)</span><b>${fmt(igicSop)}${!nExp ? '<small>sin facturas cargadas</small>' : ''}</b></div>
+                                <div class="biz-kv"><span><b>${igicLiq >= 0 ? 'A ingresar' : 'A favor'}</b></span><b>${fmt(Math.abs(igicLiq))}</b></div></div>
+                            <div class="biz-card"><h4>Cobros</h4><div class="sub">IGIC incluido</div>
+                                <div class="biz-kv"><span>Cobrado ${perLbl}</span><b class="pos">${fmt(cobrado)}</b></div>
+                                <div class="biz-kv"><span>Pendiente de cobro (total)</span><b class="${pendTot > 0 ? 'neg' : ''}">${fmt(pendTot)}<small>${pendN ? pendN + (pendN === 1 ? ' factura' : ' facturas') : 'nada pendiente'}</small></b></div></div>
+                        </div>
+
+                        <div class="biz-h"><i class="fa-solid fa-scale-unbalanced-flip"></i> 5 · Dinero invertido <small>(acumulado)</small></div>
+                        <div class="biz-card">
+                            <div class="biz-kv" style="border-top:none"><span>Invertido en compras<small>lo pagado + arancel 10% + despacho</small></span><b>${fmt(investPaid)}</b></div>
+                            <div class="biz-kv"><span>Recuperado con ventas (sin IGIC)</span><b>${fmt(salesAll)} · ${recovered.toFixed(0)}%</b></div>
+                            <div class="invest-bar" style="margin:6px 0 8px"><span style="width:${recovered}%"></span></div>
+                            <div class="biz-kv"><span>Faltan por vender</span><b>${missing > 0 ? fmt(missing) + (avgPvpNet ? '<small>≈ ' + Math.ceil(missing / avgPvpNet) + ' botellas a PVP medio</small>' : '') : '<span class="pos">Recuperado</span>'}</b></div>
+                        </div>`;
 
                     // TOP VINOS RANKING
                     const topVinos = Object.entries(productSales)
